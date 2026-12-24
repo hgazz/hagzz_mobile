@@ -11,9 +11,6 @@ build/
 /ios/Flutter/Generated.xcconfig
 /ios/Pods/
 /ios/.symlinks/
-/ios/Flutter/AppFrameworkInfo.plist
-/ios/Flutter/Debug.xcconfig
-/ios/Flutter/Release.xcconfig
 /web/index.html
 /web/main.dart.js
 /web/*.lib.js
