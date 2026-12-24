@@ -1,0 +1,110 @@
+name: iOS release
+
+# Push to the working branch: compile only, no signing and no secrets.
+# Run manually (Actions > iOS release > Run workflow): sign and upload to TestFlight.
+on:
+  push:
+    branches: [claude/charming-hawking-kar5xg]
+    paths: ['ios/**', 'lib/**', 'pubspec.yaml', '.github/workflows/ios-release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release-${{ github.ref }}
+
+env:
+  FLUTTER_VERSION: 3.35.7
+  TEAM_ID: A64N6LXXSQ
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check App Store Connect secrets
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!name}" ]; then echo "::error::Missing secret $name"; exit 1; fi
+          done
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 -b "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      - name: Dependencies
+        run: |
+          xcodebuild -version
+          flutter pub get
+          # The Xcode project has a build phase that calls this tool.
+          dart pub global activate flutterfire_cli
+
+      - name: Test
+        run: flutter test
+
+      - name: Build unsigned archive
+        run: flutter build ipa --release --no-codesign --build-number "$((300 + GITHUB_RUN_NUMBER))"
+
+      - name: Sign and export
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          keys="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$keys"
+          key="$keys/AuthKey_$ASC_KEY_ID.p8"
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
+
+          archive=build/ios/archive/Runner.xcarchive
+          app="$archive/Products/Applications/Runner.app"
+          # Ad-hoc sign so the export step can see the app's entitlements.
+          find "$app/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 |
+            xargs -0 -n1 codesign --force --sign -
+          codesign --force --sign - --entitlements ios/Runner/Runner.entitlements "$app"
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$archive" -exportPath build/ios/export \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          # Refuse to ship a build that lost push notifications or Apple Pay.
+          unzip -q build/ios/export/*.ipa -d "$RUNNER_TEMP/ipa"
+          codesign -d --entitlements - --xml "$RUNNER_TEMP"/ipa/Payload/Runner.app > "$RUNNER_TEMP/ent.plist"
+          grep -q aps-environment "$RUNNER_TEMP/ent.plist"
+          grep -q merchant.com.hagzz.app "$RUNNER_TEMP/ent.plist"
+
+      - name: Upload to TestFlight
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: xcrun altool --upload-app -t ios -f build/ios/export/*.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect/private_keys"
