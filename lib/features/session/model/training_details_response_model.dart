@@ -86,6 +86,12 @@ class Training {
   String? endTime;
   Set<int> classDays = const {};
 
+  String currency = 'EGP';
+
+  /// Paid for at the academy, because online payment is not offered in the
+  /// country of this training.
+  bool payAtAcademy = false;
+
   /// Price to pay: [discountPrice] is already the reduced price.
   num get finalPrice => (discountPrice ?? 0) > 0 ? discountPrice! : price ?? 0;
 
@@ -144,6 +150,8 @@ class Training {
     }
 
     discountPrice = json['discount_price'];
+    currency = json['currency'] ?? 'EGP';
+    payAtAcademy = json['payment_method'] == 'at_academy';
     classesCount = json['classes_count'];
     joinsCount = json['joins_count'];
     startTime = json['start_time'];

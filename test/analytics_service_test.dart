@@ -13,7 +13,11 @@ void main() {
     await AnalyticsService.logScreenView(screenName: 'home');
     await AnalyticsService.logEvent(name: 'startup');
     await AnalyticsService.logBookingSuccess(
-        sessionId: 1, sessionName: 'training', price: 10, orderId: 'test');
+        currency: 'EGP',
+        sessionId: 1,
+        sessionName: 'training',
+        price: 10,
+        orderId: 'test');
     expect(AnalyticsService.isReady, isFalse);
   });
 }

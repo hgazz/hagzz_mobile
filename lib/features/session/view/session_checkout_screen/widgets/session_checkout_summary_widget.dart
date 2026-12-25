@@ -71,9 +71,15 @@ class SessionCheckoutSummaryWidget extends StatelessWidget {
               Expanded(
                   child: Text(context.t('court.total'),
                       style: appFont(fontSize: 15, color: Palette.inkSoft))),
-              TrainingPrice(training.price, training.finalPrice, size: 20),
+              TrainingPrice(training.price, training.finalPrice,
+                  currency: training.currency, size: 20),
             ],
           ),
+          if (training.payAtAcademy) ...[
+            const SizedBox(height: 12),
+            IconLine(Symbols.payments, context.t('training.payAtAcademy'),
+                maxLines: 2),
+          ],
         ],
       ),
     );

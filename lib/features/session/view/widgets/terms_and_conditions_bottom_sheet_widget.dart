@@ -53,7 +53,9 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                         height: 8.h,
                       ),
                       CustomTextWidget(
-                        text: AppStrings.paymentAndCollectionParagraph,
+                        text: training.payAtAcademy
+                            ? 'training.payAtAcademy'
+                            : AppStrings.paymentAndCollectionParagraph,
                         fontSize: 14,
                         maxLine: 12,
                         fontWeight: FontWeight.w400,
@@ -144,6 +146,10 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                 //             .trainingDetailsResponseModel?.data?.training?.id ??
                 //         0);
                 AppFunctions.popNavigate(context: context);
+                if (training.payAtAcademy) {
+                  cubit.joinPayingAtAcademy();
+                  return;
+                }
                 AppFunctions.showBottomSheet(
                     context: context,
                     child: ChoosePaymentBottomSheetWidget(cubit: cubit));
@@ -158,7 +164,9 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.0.h),
                 child: CustomTextWidget(
-                    text: AppStrings.goToPayment,
+                    text: training.payAtAcademy
+                        ? 'training.bookNow'
+                        : AppStrings.goToPayment,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: AppColors.black),

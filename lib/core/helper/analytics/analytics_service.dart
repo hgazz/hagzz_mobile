@@ -44,12 +44,13 @@ class AnalyticsService {
     required int sessionId,
     required String sessionName,
     required double price,
+    required String currency,
     required String orderId,
   }) async {
     await _send((analytics) => analytics.logPurchase(
           transactionId: orderId,
           value: price,
-          currency: 'EGP',
+          currency: currency,
           items: [
             AnalyticsEventItem(
               itemId: sessionId.toString(),

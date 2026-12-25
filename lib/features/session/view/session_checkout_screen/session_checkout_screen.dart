@@ -116,6 +116,9 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                                 ?.finalPrice ??
                             0)
                         .toDouble(),
+                    currency: cubit.trainingDetailsResponseModel?.data?.training
+                            ?.currency ??
+                        'EGP',
                     orderId: state.orderId,
                   );
                   ReviewService.requestReviewAfterBooking();

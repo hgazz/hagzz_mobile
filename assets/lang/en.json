@@ -412,5 +412,7 @@
   "social.failed": "We could not sign you in. Try again or use your phone number.",
   "session.signedOut": "You are signed out",
   "session.expired": "Your session has ended. Sign in again.",
-  "auth.codeNotSent": "We could not send the code on WhatsApp. Try again shortly."
+  "auth.codeNotSent": "We could not send the code on WhatsApp. Try again shortly.",
+  "training.payAtAcademy": "Pay at the academy when you arrive.",
+  "training.bookNow": "Confirm booking"
 }

@@ -151,7 +151,9 @@ class _SessionScreenState extends State<SessionScreen> {
       const SizedBox(height: 4),
       Row(
         children: [
-          Expanded(child: TrainingPrice(training.price, training.finalPrice)),
+          Expanded(
+              child: TrainingPrice(training.price, training.finalPrice,
+                  currency: training.currency)),
           TrainingSeats(max: training.maxPlayers, joined: training.joinsCount),
         ],
       ),

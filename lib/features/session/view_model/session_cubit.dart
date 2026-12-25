@@ -57,6 +57,10 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   // join the training session
+  /// Books a training that is paid for at the academy.
+  void joinPayingAtAcademy() =>
+      emit(BuildPaymentSdkSuccessState(orderId: 'at_academy', invoiceId: ''));
+
   Future<bool> joinTrainingSession(
       String invoiceId, String orderId, Training training) async {
     emit(JoinTrainingSessionLoadingState());
@@ -73,8 +77,8 @@ class SessionCubit extends Cubit<SessionState> {
         'training_id': training.id,
         'price': training.finalPrice,
         'invoice_id': invoiceId,
-        'payment_status': 'Paid',
-        'payment_order_id': orderId,
+        'payment_status': training.payAtAcademy ? 'Pending' : 'Paid',
+        if (!training.payAtAcademy) 'payment_order_id': orderId,
       },
     ).then((value) {
       if (isClosed) {

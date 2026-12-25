@@ -15,9 +15,6 @@ class Formats {
   Formats(BuildContext context)
       : _lang = Localizations.localeOf(context).languageCode;
 
-  /// Currency of trainings, which the server does not send with the price.
-  static String trainingCurrency = 'EGP';
-
   final String _lang;
 
   bool get _ar => _lang == 'ar';
@@ -58,6 +55,10 @@ class Formats {
           'EGP' => 'ج.م',
           'QAR' => 'ر.ق',
           'SAR' => 'ر.س',
+          'AED' => 'د.إ',
+          'KWD' => 'د.ك',
+          'BHD' => 'د.ب',
+          'OMR' => 'ر.ع',
           _ => code
         };
 

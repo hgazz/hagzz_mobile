@@ -116,8 +116,8 @@ class TrainingCardWidget extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                      child:
-                          TrainingPrice(training.price, training.finalPrice)),
+                      child: TrainingPrice(training.price, training.finalPrice,
+                          currency: training.currency)),
                   TrainingSeats(
                       max: training.maxPlayers, joined: training.joinsCount),
                 ],
@@ -132,10 +132,12 @@ class TrainingCardWidget extends StatelessWidget {
 
 /// The price to pay, with the old price struck out when it is reduced.
 class TrainingPrice extends StatelessWidget {
-  const TrainingPrice(this.price, this.finalPrice, {super.key, this.size = 17});
+  const TrainingPrice(this.price, this.finalPrice,
+      {super.key, required this.currency, this.size = 17});
 
   final num? price;
   final num finalPrice;
+  final String currency;
   final double size;
 
   @override
@@ -145,13 +147,13 @@ class TrainingPrice extends StatelessWidget {
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(formats.money(finalPrice, Formats.trainingCurrency),
+        Text(formats.money(finalPrice, currency),
             style: appFont(
                 fontSize: size,
                 fontWeight: FontWeight.w700,
                 color: Palette.ink)),
         if ((price ?? 0) > finalPrice)
-          Text(formats.money(price!, Formats.trainingCurrency),
+          Text(formats.money(price!, currency),
               style: appFont(
                   fontSize: 13,
                   color: Palette.inkSoft,

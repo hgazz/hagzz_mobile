@@ -6,6 +6,7 @@ class TrainingModel {
   String? image;
   int? price;
   int? discount;
+  String currency = 'EGP';
   String? startDate;
   String? endDate;
   int? maxPlayers;
@@ -54,6 +55,7 @@ class TrainingModel {
     name = json['name'];
     image = json['image'];
     price = (json['price'] as num?)?.round();
+    currency = json['currency'] ?? 'EGP';
     discount = (json['discount_price'] as num?)?.round();
     startDate = json['start_date'];
     endDate = json['end_date'];
