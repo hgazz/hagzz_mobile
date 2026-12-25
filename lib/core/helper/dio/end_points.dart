@@ -48,6 +48,9 @@ abstract class EndPoints {
   static const String getCoachesForU = "coach/user/sports";
   static const String settings = "settings";
   static const String payment = "payment";
+  static const String trainingPayments = "training-payments";
+  static String confirmTrainingPayment(String reference) =>
+      "training-payments/$reference/confirm";
 
   // faqs
   static const String faqs = "faqs";

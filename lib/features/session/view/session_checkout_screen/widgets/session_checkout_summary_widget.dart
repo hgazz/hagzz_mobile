@@ -80,6 +80,11 @@ class SessionCheckoutSummaryWidget extends StatelessWidget {
             IconLine(Symbols.payments, context.t('training.payAtAcademy'),
                 maxLines: 2),
           ],
+          if (training.payWithGeidea) ...[
+            const SizedBox(height: 12),
+            IconLine(Symbols.credit_card, context.t('pay.withCard'),
+                maxLines: 2),
+          ],
         ],
       ),
     );

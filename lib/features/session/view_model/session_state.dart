@@ -5,7 +5,11 @@ abstract class SessionState {}
 
 class SessionInitial extends SessionState {}
 
-class OpenPaymentSuccessState extends SessionState {}
+class OpenGeideaPaymentState extends SessionState {
+  final GeideaPayment payment;
+
+  OpenGeideaPaymentState(this.payment);
+}
 
 class ChangeSessionDetailsCategorySuccessState extends SessionState {
   final SessionDetailsCategories category;

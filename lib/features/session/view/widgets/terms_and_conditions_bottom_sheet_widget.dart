@@ -150,6 +150,10 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                   cubit.joinPayingAtAcademy();
                   return;
                 }
+                if (training.payWithGeidea) {
+                  cubit.startGeideaPayment(training.id ?? 0);
+                  return;
+                }
                 AppFunctions.showBottomSheet(
                     context: context,
                     child: ChoosePaymentBottomSheetWidget(cubit: cubit));

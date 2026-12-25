@@ -92,6 +92,9 @@ class Training {
   /// country of this training.
   bool payAtAcademy = false;
 
+  /// Paid for on Geidea's page (Egypt). The server confirms the payment.
+  bool payWithGeidea = false;
+
   /// Price to pay: [discountPrice] is already the reduced price.
   num get finalPrice => (discountPrice ?? 0) > 0 ? discountPrice! : price ?? 0;
 
@@ -152,6 +155,7 @@ class Training {
     discountPrice = json['discount_price'];
     currency = json['currency'] ?? 'EGP';
     payAtAcademy = json['payment_method'] == 'at_academy';
+    payWithGeidea = json['payment_method'] == 'geidea';
     classesCount = json['classes_count'];
     joinsCount = json['joins_count'];
     startTime = json['start_time'];

@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/formats.dart';
 import 'package:bookit/core/helper/analytics/analytics_service.dart';
 import 'package:bookit/core/helper/review/review_service.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
@@ -18,6 +19,7 @@ import '../../../profile/view/widgets/bottom_sheet_widget.dart';
 import '../../../profile/view/widgets/header_widget.dart';
 import '../../model/local_model/checkout_model.dart';
 import '../../model/training_details_response_model.dart';
+import '../payment_web_view_screen/geidea_payment_screen.dart';
 import '../widgets/failed_bottom_sheet_widget.dart';
 import '../widgets/terms_and_conditions_bottom_sheet_widget.dart';
 
@@ -32,6 +34,56 @@ class SessionCheckOutScreen extends StatefulWidget {
 
 class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
   bool isDrag = true;
+
+  Future<void> _payWithGeidea(
+      BuildContext context, SessionCubit cubit, GeideaPayment payment) async {
+    final result = await Navigator.of(context).push<GeideaResult>(
+        MaterialPageRoute(
+            builder: (_) =>
+                GeideaPaymentScreen(payment: payment, cubit: cubit)));
+    if (!context.mounted) return;
+    switch (result) {
+      case GeideaResult.paid:
+        _showBooked(context, cubit, payment.reference);
+      case GeideaResult.unpaid:
+        cubit.paymentFailed(context.t('pay.notPaid'));
+      case GeideaResult.refundDue:
+        cubit.paymentFailed(context.t('pay.refundDue'));
+      case GeideaResult.unknown || null:
+        cubit.paymentFailed(context.t('pay.unknown'));
+    }
+  }
+
+  void _showBooked(BuildContext context, SessionCubit cubit, String orderId) {
+    final training = cubit.trainingDetailsResponseModel?.data?.training;
+    AnalyticsService.logBookingSuccess(
+      sessionId: training?.id ?? 0,
+      sessionName: training?.name?.toString() ?? '',
+      price: (training?.finalPrice ?? 0).toDouble(),
+      currency: training?.currency ?? 'EGP',
+      orderId: orderId,
+    );
+    ReviewService.requestReviewAfterBooking();
+    AppFunctions.showSuccessDialogBox(
+        context: context,
+        child: FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(double.infinity, 0),
+            ),
+            onPressed: () {
+              cubit.getTrainingDetailsById(id: training?.id ?? 0);
+              AppFunctions.popNavigate(context: context);
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.0.h),
+              child: CustomTextWidget(
+                text: AppStrings.backToTraining,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: AppColors.black,
+              ),
+            )));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,13 +138,8 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                 ),
               );
             }
-            if (state is OpenPaymentSuccessState) {
-              cubit.buildPaymentSdk(
-                  context: context,
-                  price: (cubit.trainingDetailsResponseModel?.data?.training
-                              ?.finalPrice ??
-                          0)
-                      .toDouble());
+            if (state is OpenGeideaPaymentState) {
+              await _payWithGeidea(context, cubit, state.payment);
             }
             if (state is BuildPaymentSdkSuccessState) {
               await cubit
@@ -104,46 +151,7 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                   .then((value) {
                 AppFunctions.logPrint(message: value.toString());
                 if (value) {
-                  AnalyticsService.logBookingSuccess(
-                    sessionId: cubit
-                            .trainingDetailsResponseModel?.data?.training?.id ??
-                        0,
-                    sessionName: cubit
-                            .trainingDetailsResponseModel?.data?.training?.name
-                            ?.toString() ??
-                        '',
-                    price: (cubit.trainingDetailsResponseModel?.data?.training
-                                ?.finalPrice ??
-                            0)
-                        .toDouble(),
-                    currency: cubit.trainingDetailsResponseModel?.data?.training
-                            ?.currency ??
-                        'EGP',
-                    orderId: state.orderId,
-                  );
-                  ReviewService.requestReviewAfterBooking();
-                  AppFunctions.showSuccessDialogBox(
-                      context: context,
-                      child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 0),
-                          ),
-                          onPressed: () {
-                            cubit.getTrainingDetailsById(
-                                id: cubit.trainingDetailsResponseModel?.data
-                                        ?.training?.id ??
-                                    0);
-                            AppFunctions.popNavigate(context: context);
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12.0.h),
-                            child: CustomTextWidget(
-                              text: AppStrings.backToTraining,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.black,
-                            ),
-                          )));
+                  _showBooked(context, cubit, state.orderId);
                 } else {
                   AppFunctions.popNavigate(context: context);
                   showModalBottomSheet(

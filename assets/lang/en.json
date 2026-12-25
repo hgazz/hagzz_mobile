@@ -414,5 +414,10 @@
   "session.expired": "Your session has ended. Sign in again.",
   "auth.codeNotSent": "We could not send the code on WhatsApp. Try again shortly.",
   "training.payAtAcademy": "Pay at the academy when you arrive.",
-  "training.bookNow": "Confirm booking"
+  "training.bookNow": "Confirm booking",
+  "pay.withCard": "Pay securely by card with Geidea.",
+  "pay.checking": "Checking your payment…",
+  "pay.notPaid": "The payment was not completed, so nothing is booked. You can try again.",
+  "pay.unknown": "We could not check the payment yet. Do not pay again: your booking appears in My bookings once it is confirmed.",
+  "pay.refundDue": "We received the money but could not book the training. Contact us for a refund."
 }

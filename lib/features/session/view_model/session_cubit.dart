@@ -10,15 +10,19 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geideapay/common/geidea.dart';
-import 'package:geideapay/common/server_environments.dart';
-import 'package:geideapay/models/address.dart';
-import 'package:geideapay/widgets/checkout/checkout_options.dart';
 
-import '../../edit_profile/view_model/edit_profile_cubit.dart';
 import '../model/payment_data_model/payment_data_model.dart';
 
 part 'session_state.dart';
+
+class GeideaPayment {
+  const GeideaPayment(this.reference, this.url);
+
+  final String reference;
+  final String url;
+}
+
+enum GeideaResult { paid, unpaid, refundDue, unknown }
 
 class SessionCubit extends Cubit<SessionState> {
   SessionCubit() : super(SessionInitial());
@@ -111,72 +115,62 @@ class SessionCubit extends Cubit<SessionState> {
     emit(ChangeFavValueSuccessState());
   }
 
-  final geideaPayment = GeideapayPlugin();
-
-  initPayment() {
-    geideaPayment.initialize(
-        publicKey: "3448c010-87b1-41e7-9771-cac444268cfb",
-        apiPassword: "edfd5eee-fd1b-4932-9ee1-d6d9ba7599f0",
-        serverEnvironment: ServerEnvironmentModel(
-            'PayTech', 'https://api.merchant.geidea.net'));
-
-    emit(InitialPaymentSdkSuccessState());
-  }
-
-  void openPayment() {
-    emit(OpenPaymentSuccessState());
-  }
-
   String? errorMessage;
 
-  Future<void> buildPaymentSdk(
-      {required context, required double price}) async {
-    String city =
-        EditProfileCubit.get(context).userModel?.data?.profile?.city?.name ??
-            '';
-    String area =
-        EditProfileCubit.get(context).userModel?.data?.profile?.area?.name ??
-            '';
-    Address billingAddress =
-        Address(city: city, countryCode: "EGY", street: area, postCode: "123");
-    Address shippingAddress =
-        Address(city: city, countryCode: "EGY", street: area, postCode: "123");
-    CheckoutOptions checkoutOptions = CheckoutOptions(price, "EGP",
-        returnUrl: "https://www.hagzz.com",
-        shippingAddress: shippingAddress,
-        billingAddress: billingAddress);
+  /// Opens a payment on Geidea's page.
+  Future<void> startGeideaPayment(int trainingId) async {
+    errorMessage = null;
     emit(BuildPaymentSdkLoadingState());
     try {
-      await geideaPayment
-          .checkout(context: context, checkoutOptions: checkoutOptions)
-          .then((value) async {
-        AppFunctions.logPrint(message: 'Responseeeeeeeeeee = $value');
-        if (value.responseCode == "000" && value.responseMessage == "Success") {
-          AppFunctions.logPrint(
-              message: "Order Idddd: ${value.order?.orderId}");
-          emit(BuildPaymentSdkSuccessState(
-              orderId: value.order?.orderId ?? "0",
-              invoiceId: value.order?.orderId ?? '0'));
-        } else {
-          errorMessage = value.responseMessage;
-          if (!isClosed) {
-            emit(BuildPaymentSdkErrorState(error: value.responseMessage ?? ''));
-          }
-        }
-
-        if (kDebugMode) print("Order ID: ${value.detailedResponseCode}");
-      }).catchError((error) {
-        AppFunctions.logPrint(message: 'Error = ${error.toString()}');
+      final response = await DioHelper.postData(
+          url: EndPoints.trainingPayments,
+          token: CachedVariables.token,
+          data: {'training_id': trainingId});
+      if (response.statusCode == 200) {
+        final data = response.data['data'];
         if (!isClosed) {
-          emit(BuildPaymentSdkErrorState(error: error.toString()));
+          emit(OpenGeideaPaymentState(
+              GeideaPayment(data['reference'], data['url'])));
         }
-      });
-    } catch (e) {
-      AppFunctions.logPrint(message: 'Error = ${e.toString()}');
-      if (!isClosed) {
-        emit(BuildPaymentSdkErrorState(error: e.toString()));
+        return;
+      }
+      errorMessage = response.data['message'];
+    } catch (_) {}
+    if (!isClosed) {
+      emit(BuildPaymentSdkErrorState(error: errorMessage ?? ''));
+    }
+  }
+
+  /// Asks the server whether Geidea received the money. It can take a moment
+  /// to be known, so it is asked again while [wait] allows.
+  Future<GeideaResult> confirmGeideaPayment(String reference,
+      {int attempts = 5, Duration wait = const Duration(seconds: 2)}) async {
+    var result = GeideaResult.unknown;
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      if (attempt > 0) await Future.delayed(wait);
+      try {
+        final response = await DioHelper.postData(
+            url: EndPoints.confirmTrainingPayment(reference),
+            token: CachedVariables.token);
+        result = switch (response.data['data']?['status']) {
+          'paid' => GeideaResult.paid,
+          'pending' => GeideaResult.unpaid,
+          'refund_due' => GeideaResult.refundDue,
+          _ => GeideaResult.unknown,
+        };
+      } catch (_) {
+        result = GeideaResult.unknown;
+      }
+      if (result == GeideaResult.paid || result == GeideaResult.refundDue) {
+        break;
       }
     }
+    return result;
+  }
+
+  void paymentFailed(String message) {
+    errorMessage = message;
+    emit(BuildPaymentSdkErrorState(error: message));
   }
 
   Future<void> cancelJoin({required String reason}) async {
