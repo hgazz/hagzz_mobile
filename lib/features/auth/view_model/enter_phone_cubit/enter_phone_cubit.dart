@@ -1,5 +1,6 @@
 import 'package:bookit/core/helper/cach/cach_helper.dart';
 import 'package:bookit/core/helper/cach/cached_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -40,10 +41,12 @@ class EnterPhoneCubit extends Cubit<EnterPhoneState> {
         emit(LoginSuccessState());
       } else if (value.statusCode == 400) {
         emit(UserNotFoundState());
+      } else {
+        emit(LoginErrorState(error: 'auth.codeNotSent'.tr()));
       }
     }).catchError((error) {
       AppFunctions.logPrint(message: "Error $error");
-      emit(LoginErrorState(error: error.toString()));
+      emit(LoginErrorState(error: 'auth.codeNotSent'.tr()));
     });
   }
 

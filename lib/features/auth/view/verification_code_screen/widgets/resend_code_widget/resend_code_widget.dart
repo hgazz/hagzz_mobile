@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/formats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -135,7 +136,8 @@ class _ResendCodeWidgetState extends State<ResendCodeWidget> {
           AppAlert.success(message: state.message, context: context);
         }
         if (state is ResendOtpErrorState) {
-          AppAlert.error(message: state.error, context: context);
+          AppAlert.error(
+              message: context.t('auth.codeNotSent'), context: context);
         }
       },
     );

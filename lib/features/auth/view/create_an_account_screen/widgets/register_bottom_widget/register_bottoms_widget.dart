@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/formats.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/widgets/address_widget/view_model/address_cubit.dart';
@@ -20,6 +21,10 @@ class RegisterBottomWidget extends StatelessWidget {
       listener: (context, state) {
         var cubit = RegisterCubit.get(context);
 
+        if (state is RegisterErrorState) {
+          AppAlert.error(
+              message: context.t('auth.codeNotSent'), context: context);
+        }
         if (state is RegisterSuccessState) {
           AppAlert.success(message: state.message, context: context);
           AppFunctions.namedNavigateAndFinishTo(

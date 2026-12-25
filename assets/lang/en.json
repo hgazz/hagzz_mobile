@@ -411,5 +411,6 @@
   "social.cancel": "Do not link",
   "social.failed": "We could not sign you in. Try again or use your phone number.",
   "session.signedOut": "You are signed out",
-  "session.expired": "Your session has ended. Sign in again."
+  "session.expired": "Your session has ended. Sign in again.",
+  "auth.codeNotSent": "We could not send the code on WhatsApp. Try again shortly."
 }
