@@ -20,6 +20,7 @@ import 'package:bookit/features/notifications/view_model/notification_cubit.dart
 import 'package:bookit/features/search/view_model/explore_cubit.dart';
 import 'package:bookit/features/venues/view/widgets/court_card.dart';
 import 'package:bookit/features/venues/view_model/courts_cubit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -108,7 +109,9 @@ class _HomeViewState extends State<_HomeView> {
                           child: LoadingBlock(height: 200))
                     else
                       ..._sections(data),
-                    const MobileCatalogEntry(),
+                    // Apple does not accept sample content in a released app.
+                    if (defaultTargetPlatform != TargetPlatform.iOS)
+                      const MobileCatalogEntry(),
                   ],
                 );
               },

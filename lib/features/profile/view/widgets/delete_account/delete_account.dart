@@ -3,7 +3,6 @@ import 'package:bookit/features/profile/view/widgets/bottom_sheet_widget.dart';
 import 'package:bookit/features/profile/view/widgets/delete_account_validation_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../../../../core/helper/cach/cach_helper.dart';
 import '../../../../../core/helper/cach/cached_keys.dart';
@@ -44,7 +43,7 @@ class DeleteAccountWidget extends StatelessWidget {
           title: AppStrings.deleteAccount,
           icon: Symbols.delete,
           danger: true,
-          onLongPress: () {
+          onTap: () {
             showModalBottomSheet(
               context: context,
               builder: (context) => BottomSheetWidget(
@@ -54,15 +53,6 @@ class DeleteAccountWidget extends StatelessWidget {
                     type: DeleteAccountAndSignOutValidationType.deleteAccount),
               ),
             );
-          },
-          onTap: () {
-            AppAlert.error(
-                message: AppFunctions.translateText(
-                    text: AppStrings.pressAndHoldToDeleteAccount,
-                    context: context),
-                toastLength: Toast.LENGTH_SHORT,
-                context: context);
-            // cubit.deleteAccount();
           },
         );
       },
