@@ -108,3 +108,9 @@ yarn.lock
 *.komodotools
 _test_generated_/
 *.firebase
+
+# Signing keys and secrets never go into the repository.
+*.jks
+*.keystore
+key.properties
+.env*
