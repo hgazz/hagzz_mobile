@@ -24,7 +24,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           python3 - <<'PY'
-          import json, os, time, urllib.request, jwt
+          import json, os, time, urllib.error, urllib.request, jwt
           key = os.environ
           token = jwt.encode({'iss': key['ASC_ISSUER_ID'], 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'},
                              key['ASC_KEY_P8'], algorithm='ES256', headers={'kid': key['ASC_KEY_ID']})
@@ -43,4 +43,39 @@ jobs:
               state = get(f"builds/{build['id']}/buildBetaDetail")['data']['attributes']
               print('BUILD', a['version'], '| processing =', a['processingState'], '| uses non-exempt encryption =', a['usesNonExemptEncryption'],
                     '| internal =', state['internalBuildState'], '| external =', state['externalBuildState'], '| uploaded =', a['uploadedDate'])
+
+          # What the App Store page still needs before a version can be reviewed. Presence only for contact and login details.
+          def show(label, path):
+              try:
+                  return get(path)
+              except urllib.error.HTTPError as e:
+                  print(label, 'HTTP', e.code, [x.get('code') for x in json.load(e).get('errors', [])])
+          def filled(a, names):
+              return {n: bool(a.get(n)) for n in names}
+          a = get(f'apps/{app}')['data']['attributes']
+          print('APP language =', a['primaryLocale'], '| content rights =', a.get('contentRightsDeclaration'))
+          for version in (show('VERSIONS', f'apps/{app}/appStoreVersions?limit=6') or {'data': []})['data']:
+              a, v = version['attributes'], version['id']
+              print('VERSION', a['platform'], a['versionString'], '|', a.get('appVersionState') or a['appStoreState'], '| release =', a['releaseType'], '| copyright =', a['copyright'], '| created =', a['createdDate'])
+              build = show('  BUILD', f'appStoreVersions/{v}/build')
+              print('  build =', build and build.get('data') and build['data']['attributes']['version'])
+              review = show('  REVIEW DETAIL', f'appStoreVersions/{v}/appStoreReviewDetail')
+              if review and review.get('data'):
+                  print('  review =', filled(review['data']['attributes'], ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'demoAccountName', 'demoAccountPassword', 'notes']), 'demo required =', review['data']['attributes']['demoAccountRequired'])
+              for loc in (show('  TEXTS', f'appStoreVersions/{v}/appStoreVersionLocalizations') or {'data': []})['data']:
+                  t = loc['attributes']
+                  print('  TEXT', t['locale'], {n: t.get(n) for n in ('supportUrl', 'marketingUrl', 'keywords', 'promotionalText', 'whatsNew')})
+                  print('   ', repr(t.get('description')))
+                  for shots in (show('  SHOTS', f"appStoreVersionLocalizations/{loc['id']}/appScreenshotSets") or {'data': []})['data']:
+                      print('    SCREENSHOTS', shots['attributes']['screenshotDisplayType'], len(get(f"appScreenshotSets/{shots['id']}/appScreenshots")['data']))
+          for info in (show('INFO', f'apps/{app}/appInfos') or {'data': []})['data']:
+              a = info['attributes']
+              print('INFO', a.get('state') or a.get('appStoreState'), '| age =', a.get('appStoreAgeRating'))
+              for loc in get(f"appInfos/{info['id']}/appInfoLocalizations")['data']:
+                  t = loc['attributes']
+                  print('  NAME', t['locale'], t['name'], '|', t['subtitle'], '|', t['privacyPolicyUrl'])
+              age = show('  AGE', f"appInfos/{info['id']}/ageRatingDeclaration")
+              print('  unanswered age questions =', age and age.get('data') and [k for k, x in age['data']['attributes'].items() if x is None])
+          for sub in (show('SUBMISSIONS', f'reviewSubmissions?filter[app]={app}&limit=5') or {'data': []})['data']:
+              print('SUBMISSION', sub['attributes']['platform'], sub['attributes']['state'], sub['attributes']['submittedDate'])
           PY
