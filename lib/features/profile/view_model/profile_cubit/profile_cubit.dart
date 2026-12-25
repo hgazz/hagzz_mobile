@@ -27,27 +27,27 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(SetLanguageSuccessState());
   }
 
-  Future<void> sendLanguage({required isEnglish}) async {
-    if (CachedVariables.token == null) {
-      // Only accounts have a language on the server.
-      this.isEnglish = isEnglish;
-      emit(SendLanguageSuccessState(isEnglish: isEnglish));
-      return;
-    }
-    await DioHelper.postData(
+  /// Whether the language was saved.
+  Future<bool> sendLanguage({required bool isEnglish}) async {
+    // Only accounts have a language on the server.
+    if (CachedVariables.token != null) {
+      try {
+        final value = await DioHelper.postData(
             url: EndPoints.language,
             data: {"lang": isEnglish ? "en" : "ar"},
-            token: CachedVariables.token)
-        .then((value) {
-      if (value.statusCode == 200) {
-        this.isEnglish = isEnglish;
-        emit(SendLanguageSuccessState(isEnglish: isEnglish));
-      } else {
-        DefaultResponseModel model = DefaultResponseModel.fromJson(value.data);
-        emit(SendLanguageErrorState(error: model.message ?? ""));
+            token: CachedVariables.token);
+        if (value.statusCode != 200) {
+          emit(SendLanguageErrorState(
+              error: DefaultResponseModel.fromJson(value.data).message ?? ""));
+          return false;
+        }
+      } catch (error) {
+        emit(SendLanguageErrorState(error: error.toString()));
+        return false;
       }
-    }).catchError((error) {
-      emit(SendLanguageErrorState(error: error.toString()));
-    });
+    }
+    this.isEnglish = isEnglish;
+    emit(SendLanguageSuccessState(isEnglish: isEnglish));
+    return true;
   }
 }

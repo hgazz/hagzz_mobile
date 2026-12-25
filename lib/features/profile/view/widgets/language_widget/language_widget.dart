@@ -1,16 +1,14 @@
-import 'package:bookit/core/helper/cach/cach_helper.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/util/constants/app_alert/app_alert.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
+import 'package:bookit/features/auth/social/account_language.dart';
 import 'package:bookit/features/profile/view_model/profile_cubit/profile_cubit.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookit/core/design/app_type.dart';
 
-import '../../../../../core/helper/cach/cached_keys.dart';
 import '../../../../../core/util/constants/app_colors/app_colors.dart';
 
 class LanguageWidget extends StatefulWidget {
@@ -34,11 +32,9 @@ class _LanguageWidgetState extends State<LanguageWidget> {
         var cubit = ProfileCubit.get(context);
 
         if (state is SendLanguageSuccessState) {
-          // Set before the screens rebuild, so they load in the new language.
           final language = state.isEnglish ? 'en' : 'ar';
-          CachedVariables.lang = language;
-          context.setLocale(Locale(language, ''));
-          await CacheHelper.setData(key: CachedKeys.lang, value: language);
+          pickedLanguage = CachedVariables.token == null ? language : null;
+          await showLanguage(context, language);
         }
         if (state is SendLanguageErrorState) {
           if (state.error.contains("[connection error]")) {

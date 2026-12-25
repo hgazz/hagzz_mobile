@@ -8,6 +8,7 @@ class HeaderWidget extends StatelessWidget {
   final void Function() backOnPressed;
   final void Function()? trailingOnPressed;
   final String? trailingIcon;
+  final Widget? trailing;
   final String title;
   final bool? isShowBack;
   final double? titleFontSize;
@@ -19,6 +20,7 @@ class HeaderWidget extends StatelessWidget {
       required this.title,
       this.trailingOnPressed,
       this.trailingIcon,
+      this.trailing,
       this.isShowBack = true,
       this.titleFontSize,
       this.titleFontWeight});
@@ -54,6 +56,7 @@ class HeaderWidget extends StatelessWidget {
             IconButton(
                 onPressed: trailingOnPressed,
                 icon: SvgPicture.asset(trailingIcon!)),
+          if (trailing != null) trailing!,
           const SizedBox(width: 8),
         ],
       ),

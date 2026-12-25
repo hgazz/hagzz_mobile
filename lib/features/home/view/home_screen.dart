@@ -1,11 +1,10 @@
+import 'package:bookit/features/auth/social/account_language.dart';
 import 'package:bookit/features/auth/model/api_models/sports_model.dart';
 import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/core/design/app_type.dart';
 import 'package:bookit/core/design/components.dart';
 import 'package:bookit/core/design/formats.dart';
 import 'package:bookit/core/design/sport_visuals.dart';
-import 'package:bookit/core/helper/cach/cach_helper.dart';
-import 'package:bookit/core/helper/cach/cached_keys.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
 import 'package:bookit/core/util/widgets/training_card_widget/training_card_widget.dart';
@@ -21,7 +20,6 @@ import 'package:bookit/features/notifications/view_model/notification_cubit.dart
 import 'package:bookit/features/search/view_model/explore_cubit.dart';
 import 'package:bookit/features/venues/view/widgets/court_card.dart';
 import 'package:bookit/features/venues/view_model/courts_cubit.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -72,14 +70,8 @@ class _HomeViewState extends State<_HomeView> {
   }
 
   /// The account remembers its language; follow it on a new phone.
-  Future<void> _followAccountLanguage() async {
-    final language =
-        EditProfileCubit.get(context).userModel?.data?.profile?.language;
-    if (language == null || language == CachedVariables.lang) return;
-    CachedVariables.lang = language;
-    context.setLocale(Locale(language, ''));
-    await CacheHelper.setData(key: CachedKeys.lang, value: language);
-  }
+  Future<void> _followAccountLanguage() => syncAccountLanguage(context,
+      EditProfileCubit.get(context).userModel?.data?.profile?.language);
 
   @override
   Widget build(BuildContext context) => Scaffold(

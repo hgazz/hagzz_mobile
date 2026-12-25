@@ -3,6 +3,7 @@ import 'package:bookit/features/auth/social/social_sign_in.dart';
 import 'package:bookit/features/auth/view/create_an_account_screen/widgets/already_have_an_account_widget/already_have_an_account_widget.dart';
 import 'package:bookit/features/auth/view/create_an_account_screen/widgets/register_bottom_widget/register_bottoms_widget.dart';
 import 'package:bookit/features/auth/view/create_an_account_screen/widgets/user_form_data_widget/user_form_data_widget.dart';
+import 'package:bookit/features/auth/view/widgets/language_switch.dart';
 import 'package:bookit/features/auth/view_model/register_cubit/register_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,6 +63,7 @@ class _CreateAnAccountScreenState extends State<CreateAnAccountScreen> {
                     },
                     // todo : choose the right title depend on the localization
                     title: AppStrings.createAnAccount,
+                    trailing: const LanguageSwitch(),
                   ),
                   SizedBox(
                     height: 16.h,

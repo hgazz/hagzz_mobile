@@ -8,6 +8,7 @@ import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
 import 'package:bookit/core/util/widgets/bottom_widget/bottom_widget.dart';
 import 'package:bookit/core/util/widgets/dot_indicator_widget/dot_indicator_widget.dart';
 import 'package:bookit/core/util/widgets/text_bottom_widget/text_bottom_widget.dart';
+import 'package:bookit/features/auth/view/widgets/language_switch.dart';
 import 'package:bookit/features/on_boarding/view/widgets/page_view_widget.dart';
 import 'package:bookit/features/on_boarding/view_model/on_boarding_cubit.dart';
 import 'package:flutter/material.dart';
@@ -38,12 +39,11 @@ class OnBoardingScreen extends StatelessWidget {
                   children: [
                     Container(
                       height: 52,
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 16.w, vertical: 12.h),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          const LanguageSwitch(),
                           TextBottomWidget(
                             text: AppStrings.continueAsGuest,
                             fontSize: 16,
