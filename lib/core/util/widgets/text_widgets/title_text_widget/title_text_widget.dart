@@ -2,7 +2,7 @@ import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/widgets/shimmer_widget/shimmer_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 class TitleTextWidget extends StatelessWidget {
   final String? text;
@@ -28,7 +28,7 @@ class TitleTextWidget extends StatelessWidget {
                     text: text ?? '', context: context),
             overflow: TextOverflow.ellipsis,
             maxLines: maxLines,
-            style: GoogleFonts.inter(
+            style: appFont(
               color: Colors.black,
               fontWeight: FontWeight.w600,
               fontSize: 20.sp,

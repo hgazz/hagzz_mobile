@@ -1,3 +1,6 @@
+import 'package:bookit/core/helper/cach/cached_variables.dart';
+import 'package:bookit/core/helper/cach/cached_keys.dart';
+import 'package:bookit/core/helper/cach/cach_helper.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
@@ -45,6 +48,9 @@ class OnBoardingScreen extends StatelessWidget {
                             text: AppStrings.continueAsGuest,
                             fontSize: 16,
                             onTap: () {
+                              CachedVariables.onBoard = 'true';
+                              CacheHelper.setData(
+                                  key: CachedKeys.onBoard, value: 'true');
                               AppFunctions.namedNavigateAndFinishTo(
                                   context: context,
                                   navigatedScreen: RouteConstants.bottomNavBar);
@@ -70,9 +76,7 @@ class OnBoardingScreen extends StatelessWidget {
                         }),
                       ),
                     ),
-                    SizedBox(
-                      width: 41.h,
-                    ),
+                    const SizedBox(height: 20),
                     DotIndicatorWidget(
                       currentIndex: cubit.currentIndex,
                       count: 3,
@@ -85,7 +89,7 @@ class OnBoardingScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(
-                      height: 48.h,
+                      height: 28.h,
                     ),
                     Row(
                       children: [
@@ -114,32 +118,6 @@ class OnBoardingScreen extends StatelessWidget {
                                 isLoading: false)),
                       ],
                     )
-                    // SizedBox(
-                    //   height: 40.h,
-                    // ),
-                    // BottomWidget(
-                    //     isLoading: false,
-                    //     text:
-                    //         cubit.onBoardingList[cubit.currentIndex].buttonText,
-                    //     onTap: () {
-                    //       var currentIndex = cubit.currentIndex;
-                    //       // todo add condition
-                    //       if (currentIndex == 2) {
-                    //         CacheHelper.setData(
-                    //                 key: CachedKeys.onBoard, value: "true")
-                    //             .then((value) async {
-                    //           CachedVariables.onBoard =
-                    //               await CacheHelper.getData(
-                    //                   key: CachedKeys.onBoard);
-                    //         });
-                    //         AppFunctions.namedNavigateTo(
-                    //             context: context,
-                    //             navigatedScreen: RouteConstants.enterPhone);
-                    //       }
-                    //       cubit.controller.nextPage(
-                    //           duration: const Duration(milliseconds: 300),
-                    //           curve: Curves.easeInOut);
-                    //     })
                   ],
                 ),
               ),

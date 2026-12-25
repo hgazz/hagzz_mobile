@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -35,7 +36,7 @@ class FollowingBottomWidget extends StatelessWidget {
                   side: isFollowing
                       ? const BorderSide(color: AppColors.black)
                       : BorderSide.none,
-                  borderRadius: BorderRadius.circular(30.r))),
+                  borderRadius: BorderRadius.circular(Corner.control))),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

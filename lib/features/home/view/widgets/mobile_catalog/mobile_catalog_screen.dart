@@ -1,4 +1,8 @@
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/components.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:bookit/core/helper/dio/dio_helper.dart';
 
 typedef CatalogLoader = Future<Map<String, dynamic>> Function(String country);
@@ -28,21 +32,31 @@ class MobileCatalogEntry extends StatelessWidget {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Card(
-        color: const Color(0xff101b22),
-        child: ListTile(
-          leading: const Icon(Icons.explore_outlined, color: Color(0xffaaf448)),
-          title: Text(
-              ar ? 'أكاديميات وتدريبات مصر وقطر' : 'Academies in Egypt & Qatar',
-              style: const TextStyle(color: Colors.white)),
-          subtitle: Text(
-              ar
-                  ? '30 جهة · 90 برنامجًا تجريبيًا · استكشف الآن'
-                  : '30 academies · 90 demo programs · Explore',
-              style: const TextStyle(color: Color(0xffd5e2e8))),
-          trailing: const Icon(Icons.chevron_right, color: Colors.white),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const MobileCatalogScreen())),
+      child: Surface(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const MobileCatalogScreen())),
+        child: Row(
+          children: [
+            const Icon(Symbols.travel_explore, color: Palette.ink),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(ar ? 'أكاديميات مصر وقطر' : 'Academies in Egypt & Qatar',
+                      style: appFont(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Palette.ink)),
+                  Text(
+                      ar
+                          ? 'دليل تجريبي للاطلاع فقط، بدون حجز'
+                          : 'A sample directory to browse, not bookable',
+                      style: appFont(fontSize: 13, color: Palette.inkSoft)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

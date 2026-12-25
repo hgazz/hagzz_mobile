@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
 import 'package:bookit/core/util/constants/app_alert/app_alert.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
@@ -6,14 +7,12 @@ import 'package:bookit/features/saved/view_model/saved_cubit.dart';
 import 'package:bookit/features/session/view_model/session_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:like_button/like_button.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../../features/home/view_model/home_cubit.dart';
 import '../../../../../features/profile/view/widgets/bottom_sheet_widget.dart';
 import '../../../../../features/profile/view/widgets/remove_item_validation_widget.dart';
-import '../../../constants/app_icons/app_icons.dart';
 import '../../../constants/app_strings/app_strings.dart';
 
 class SaveIconWidget extends StatelessWidget {
@@ -138,70 +137,15 @@ class SaveIconWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             likeBuilder: (bool isLiked) {
               return Icon(
-                isLiked ? Icons.bookmark_rounded : Symbols.bookmark_rounded,
+                Symbols.bookmark,
+                fill: isLiked ? 1 : 0,
+                color: Palette.ink,
                 size: isBottomSheet ? 45 : 25,
               );
-              return SvgPicture.asset(
-                isLiked ? AppIcons.saveSmall : AppIcons.savedOutlined,
-                width: isLiked ? 20 : 25,
-              );
             },
-          );
-          return GestureDetector(
-            onTap: () {
-              if (!cubit.isSave!) {
-                cubit.addToSaved(id: id);
-              } else {
-                showModalBottomSheet(
-                    context: context,
-                    builder: (context) {
-                      return BottomSheetWidget(
-                        title: AppStrings.removeItem,
-                        child: RemoveItemValidationWidget(
-                          onPressed: () {
-                            cubit.deleteFromSaved(id: id, context: context);
-                          },
-                        ),
-                      );
-                    });
-              }
-            },
-            child: AnimatedContainer(
-              duration: Duration(milliseconds: 300),
-              width: cubit.isSave! ? 20 : 25,
-              child: SvgPicture.asset(
-                cubit.isSave! ? AppIcons.save : AppIcons.savedOutlined,
-                width: cubit.isSave! ? 20 : 25,
-              ),
-            ),
           );
         },
       ),
     );
   }
 }
-/*
-IconButton(
-            onPressed: () {
-              if (!cubit.isSave!) {
-                cubit.addToSaved(id: id);
-              } else {
-                showModalBottomSheet(
-                    context: context,
-                    builder: (context) {
-                      return BottomSheetWidget(
-                        title: AppStrings.removeItem,
-                        child: RemoveItemValidationWidget(
-                          onPressed: () {
-                            cubit.deleteFromSaved(id: id, context: context);
-                          },
-                        ),
-                      );
-                    });
-              }
-            },
-            icon: SvgPicture.asset(
-              cubit.isSave! ? AppIcons.save : AppIcons.savedOutlined,
-            ),
-          )
- */

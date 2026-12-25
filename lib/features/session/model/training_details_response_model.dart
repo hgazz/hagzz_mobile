@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/components.dart';
 import 'package:bookit/features/auth/model/api_models/sports_model.dart';
 
 class TrainingDetailsResponseModel {
@@ -61,7 +62,7 @@ class Training {
   int? id;
   String? name;
   String? image;
-  int? price;
+  num? price;
   String? startDate;
   String? endDate;
   String? description;
@@ -81,6 +82,12 @@ class Training {
   num? discountPrice;
   num? classesCount;
   num? joinsCount;
+  String? startTime;
+  String? endTime;
+  Set<int> classDays = const {};
+
+  /// Price to pay: [discountPrice] is already the reduced price.
+  num get finalPrice => (discountPrice ?? 0) > 0 ? discountPrice! : price ?? 0;
 
   Training({
     this.id,
@@ -139,6 +146,9 @@ class Training {
     discountPrice = json['discount_price'];
     classesCount = json['classes_count'];
     joinsCount = json['joins_count'];
+    startTime = json['start_time'];
+    endTime = json['end_time'];
+    classDays = WeekStrip.parse(json['classes_days']);
   }
 
   Map<String, dynamic> toJson() {

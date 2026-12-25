@@ -1,5 +1,3 @@
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
-import 'package:bookit/core/util/widgets/container_icon_widget/container_icon_widget.dart';
 import 'package:bookit/core/util/widgets/text_widgets/medium_text_widget/medium_text_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -29,14 +27,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           centerTitle: false,
           titleSpacing: 0,
           leading: hasLeading
-              ? leadingWidget ??
-                  Padding(
-                    padding: EdgeInsets.only(right: 4.w),
-                    child: ContainerIconWidget(
-                        icon: Icons.arrow_back,
-                        onTap: onLeadingTap ??
-                            () => AppFunctions.popNavigate(context: context)),
-                  )
+              ? leadingWidget ?? BackButton(onPressed: onLeadingTap)
               : null,
           leadingWidth: leadingWidget != null ? 60.w : null,
           title: titleWidget ??
@@ -52,5 +43,5 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   // TODO: implement preferredSize
-  Size get preferredSize => Size.fromHeight(50.h);
+  Size get preferredSize => const Size.fromHeight(56);
 }

@@ -4,6 +4,7 @@ import 'package:bookit/core/helper/dio/dio_helper.dart';
 import 'package:bookit/core/helper/dio/end_points.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
 import 'package:bookit/core/util/models/api_models/training_model/training_model.dart';
+import 'package:bookit/features/venues/view_model/courts_cubit.dart';
 import 'package:bookit/features/search/model/all_area_response_model.dart';
 import 'package:bookit/features/search/model/explore_response_model.dart';
 import 'package:bookit/features/search/model/local_model/search_body_model.dart';
@@ -32,6 +33,19 @@ class SearchCubit extends Cubit<SearchState> {
     emit(ChangeSelectedSportsFiltersSuccessState());
   }
 
+  /// Shows one sport, or all of them when [id] is null.
+  void chooseSport(int? id) => selectedSportsFilters = [
+        if (id != null) SportsChooseModel(id: id, image: ''),
+      ];
+
+  bool get hasFilters =>
+      selectedQuickFilters.isNotEmpty ||
+      selectedAreasFiltersIds.isNotEmpty ||
+      !selectedLevelFilters.contains(0) ||
+      !selectedAgeGroupFilters.contains(0) ||
+      selectedGenderFilterIndex != 0 ||
+      startDate.isNotEmpty;
+
   // quick filters
   List<String> quickFilters = [
     AppStrings.nearMeSearch,
@@ -46,9 +60,8 @@ class SearchCubit extends Cubit<SearchState> {
   List<int> selectedQuickFilters = [];
 
   void changeSelectedQuickFiltersByValue(String value) {
-    final index = CachedVariables.token != null
-        ? quickFilters.indexOf(value)
-        : quickFiltersWithoutAuth.indexOf(value);
+    // The request is built from positions in [quickFilters], also for guests.
+    final index = quickFilters.indexOf(value);
     if (selectedQuickFilters.contains(index)) {
       selectedQuickFilters.remove(index);
     } else {
@@ -198,13 +211,16 @@ class SearchCubit extends Cubit<SearchState> {
   //clear filters
   void clearFilters() {
     selectedQuickFilters = [];
-    selectedAreasFilters = [0];
+    selectedAreasFilters = [];
     selectedAreasFiltersIds = [];
     selectedSportsFilters = [];
     selectedLevelFilters = [0];
     selectedAgeGroupFilters = [0];
     selectedGenderFilterIndex = 0;
     selectedDaysFilters = [];
+    startDate = '';
+    endDate = '';
+    daysFilters[0] = AppStrings.selectDateRange;
     emit(ChangeSelectedQuickFilterSuccessState());
   }
 
@@ -216,8 +232,14 @@ class SearchCubit extends Cubit<SearchState> {
   int page = 1;
   int totalPages = 0;
 
+  LoadStatus status = LoadStatus.loading;
+  int _request = 0;
+
   // getting search data from the api by filters
   Future<void> getSearchData({bool isPagination = false}) async {
+    // An older, slower answer must not mix with the newest filters.
+    final request = ++_request;
+    status = LoadStatus.loading;
     emit(GetDefaultSearchDataLoadingState());
     List<int> sportsFilter = [];
     selectedSportsFilters.forEach((element) {
@@ -248,24 +270,24 @@ class SearchCubit extends Cubit<SearchState> {
       data: searchBodyModel.toJson(),
       query: {"page": page},
     ).then((value) {
+      if (request != _request) return;
       if (value.statusCode == 200) {
+        status = LoadStatus.ready;
         var responseModel = ExploreResponseModel.fromJson(value.data);
         currentSearchData.addAll(responseModel.data?.trainings ?? []);
 
-        for (int i = 0; i < currentSearchData.length - 1; i++) {
-          for (int j = i + 1; j < currentSearchData.length; j++) {
-            if (currentSearchData[i].id == currentSearchData[j].id) {
-              currentSearchData.removeAt(j);
-            }
-          }
-        }
+        final seen = <int?>{};
+        currentSearchData.retainWhere((training) => seen.add(training.id));
         totalPages = responseModel.data?.totalPages ?? 0;
         page++;
         emit(GetDefaultSearchDataSuccessState());
       } else {
-        emit(GetDefaultSearchDataErrorState(error: value.data["message"]));
+        status = LoadStatus.failed;
+        emit(GetDefaultSearchDataErrorState(error: '${value.statusCode}'));
       }
     }).catchError((error) {
+      if (request != _request) return;
+      status = LoadStatus.failed;
       emit(GetDefaultSearchDataErrorState(error: error.toString()));
     });
   }

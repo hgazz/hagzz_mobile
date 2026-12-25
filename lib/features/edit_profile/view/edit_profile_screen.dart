@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../core/helper/cach/cached_variables.dart';
 import '../../../core/util/constants/app_colors/app_colors.dart';
@@ -140,7 +140,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       cubit.genderValidation != null
                           ? Text(
                               "*${cubit.genderValidation!}",
-                              style: GoogleFonts.inter(
+                              style: appFont(
                                 color: Colors.red,
                                 fontSize: 12.sp,
                               ),
@@ -236,7 +236,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       text: AppFunctions.translateText(
                                           text: AppStrings.iAgreeTo,
                                           context: context),
-                                      style: GoogleFonts.inter(
+                                      style: appFont(
                                         color: AppColors.black,
                                         fontSize: 14.sp,
                                         fontWeight: FontWeight.w500,
@@ -245,7 +245,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       text: AppFunctions.translateText(
                                           text: AppStrings.privacyPolicy,
                                           context: context),
-                                      style: GoogleFonts.inter(
+                                      style: appFont(
                                           color: AppColors.black,
                                           fontSize: 14.sp,
                                           fontWeight: FontWeight.w500,
@@ -253,7 +253,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               TextDecoration.underline)),
                                   TextSpan(
                                       text: ", ",
-                                      style: GoogleFonts.inter(
+                                      style: appFont(
                                         color: AppColors.black,
                                         fontSize: 14.sp,
                                         fontWeight: FontWeight.w500,
@@ -262,7 +262,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       text: AppFunctions.translateText(
                                           text: AppStrings.termsAndConditions,
                                           context: context),
-                                      style: GoogleFonts.inter(
+                                      style: appFont(
                                           color: AppColors.black,
                                           fontSize: 14.sp,
                                           fontWeight: FontWeight.w500,

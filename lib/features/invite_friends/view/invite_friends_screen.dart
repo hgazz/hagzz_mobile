@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
@@ -10,7 +11,7 @@ import 'package:clipboard/clipboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../core/util/constants/app_images/app_images.dart';
 import '../../../core/util/widgets/rounded_image_widget/rounded_image_widget.dart';
@@ -61,7 +62,7 @@ class InviteFriendsScreen extends StatelessWidget {
                                 context: context),
                             textAlign: TextAlign.center,
                             maxLines: 2,
-                            style: GoogleFonts.inter(
+                            style: appFont(
                               color: AppColors.textGreyColor,
                               fontWeight: FontWeight.w400,
                               fontSize: 16.sp,
@@ -79,7 +80,7 @@ class InviteFriendsScreen extends StatelessWidget {
                           EdgeInsets.symmetric(horizontal: 5.w, vertical: 7.h),
                       decoration: BoxDecoration(
                           border: Border.all(color: AppColors.greyBorderColor),
-                          borderRadius: BorderRadius.circular(30.r)),
+                          borderRadius: BorderRadius.circular(Corner.control)),
                       child: Row(
                         children: [
                           Expanded(

@@ -1,7 +1,7 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
-import 'package:bookit/core/util/constants/app_icons/app_icons.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
 import 'package:bookit/features/profile/view/widgets/header_widget.dart';
 import 'package:flutter/material.dart';
@@ -31,14 +31,14 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainer,
+                    color: AppColors.white,
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: Column(
                     children: [
                       ProfileMenuItemWidget(
                         title: AppStrings.personalInformation,
-                        icon: AppIcons.profileOutlined,
+                        icon: Symbols.person,
                         onTap: () {
                           // AuthCubit.get(context).isProfile = true;
                           AppFunctions.namedNavigateTo(
@@ -48,7 +48,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       ProfileMenuItemWidget(
                         title: AppStrings.activities,
-                        icon: AppIcons.activities,
+                        icon: Symbols.sports_soccer,
                         onTap: () {
                           // AuthCubit.get(context).isProfile = false;
                           AppFunctions.namedNavigateTo(
@@ -58,7 +58,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       ProfileMenuItemWidget(
                         title: AppStrings.language,
-                        icon: AppIcons.language,
+                        icon: Symbols.language,
                         onTap: null,
                         trailing: LanguageWidget(),
                       ),

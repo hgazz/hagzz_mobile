@@ -1,7 +1,7 @@
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/widgets/loading_widget/loading_widget.dart';
 import 'package:bookit/core/util/widgets/text_widgets/custom_text_widget.dart';
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
@@ -31,7 +31,6 @@ class BottomWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppFunctions.logPrint(message: "Is Disabled: $isDisabled");
     return !isLoading
         ? FilledButton(
             onPressed: isDisabled != null
@@ -50,7 +49,8 @@ class BottomWidget extends StatelessWidget {
                 shadowColor: AppColors.transparent,
 
                 // foregroundColor: Colors.transparent,
-                shape: StadiumBorder()),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Corner.control))),
             child: isLoading
                 ? LoadingWidget()
                 : child ??

@@ -20,7 +20,8 @@ class OtpCubit extends Cubit<OtpState> {
 
   var otpController = TextEditingController();
 
-  Future<void> verifyOtp({required String phone, required String countryCode}) async {
+  Future<void> verifyOtp(
+      {required String phone, required String countryCode}) async {
     emit(VerifyOtpLoadingState());
     await DioHelper.postData(
       url: EndPoints.verifyCode,
@@ -112,6 +113,7 @@ class OtpCubit extends Cubit<OtpState> {
 
     return buffer.toString();
   }
+
   Future<void> cacheData({required CachedDataModel data}) async {
     await CacheHelper.setData(key: CachedKeys.token, value: data.token).then((
       value,

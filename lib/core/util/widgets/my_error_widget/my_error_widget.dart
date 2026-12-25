@@ -15,7 +15,7 @@ class MyErrorWidget extends StatelessWidget {
       children: [
         CustomTextWidget(
           text: 'Something went wrong!',
-          fontSize: 16.sp,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
           color: AppColors.black,
         ),

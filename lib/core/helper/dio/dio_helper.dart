@@ -1,6 +1,5 @@
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/helper/dio/end_points.dart';
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
@@ -33,14 +32,14 @@ class DioHelper {
   static Future<Response> getData({
     required String url,
     Map<String, dynamic>? query,
-    String lang = 'en',
+    String? lang,
     String? token,
   }) async {
     try {
       dio.options.headers = {
-        'Authorization': 'Bearer $token',
+        if (token != null) 'Authorization': 'Bearer $token',
         "Accept": "application/json",
-        "lang": lang,
+        "lang": lang ?? CachedVariables.lang ?? 'ar',
         if (token != null) 'fcm-token': await CachedVariables.fcmToken
       };
       return await dio.get(url,
@@ -59,14 +58,15 @@ class DioHelper {
       {required String url,
       Map<String, dynamic>? query,
       dynamic data,
-      String lang = 'en',
+      String? lang,
       String? token,
       Map<String, dynamic>? headers,
       CancelToken? cancelToken}) async {
     try {
       dio.options.headers = headers ??
           {
-            'Authorization': 'Bearer $token',
+            if (token != null) 'Authorization': 'Bearer $token',
+            "lang": lang ?? CachedVariables.lang ?? 'ar',
             if (token != null) 'fcm-token': await CachedVariables.fcmToken,
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -110,7 +110,6 @@ class DioHelper {
     required String url,
     Map<String, dynamic>? query,
     dynamic data,
-    String lang = 'en',
     String? token,
   }) async {
     try {

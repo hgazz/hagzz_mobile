@@ -1,5 +1,7 @@
 abstract class EndPoints {
-  static const String baseUrl = "https://api.hagzz.el7lm.com/api/";
+  /// Override with --dart-define=API_BASE_URL=... to run against a test server.
+  static const String baseUrl = String.fromEnvironment("API_BASE_URL",
+      defaultValue: "https://api.hagzz.el7lm.com/api/");
   static const String login = "login";
   static const String logout = "logout";
   static const String register = "register";

@@ -4,7 +4,7 @@ import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
 import 'package:bookit/core/util/widgets/svg_image_widget/svg_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../core/helper/cach/cached_variables.dart';
 import '../../../core/helper/router/rout_constants.dart';
@@ -31,15 +31,10 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   String determineNavigatedScreen() {
-    // CachedVariables.onBoard = RouteConstants.onBoarding;
-    AppFunctions.logPrint(message: "Tokeeen: ${CachedVariables.onBoard}");
-    if (CachedVariables.token == null) {
-      return RouteConstants.onBoarding;
-    } else if (CachedVariables.token != null) {
-      return RouteConstants.bottomNavBar;
-    } else {
-      return RouteConstants.onBoarding;
-    }
+    // A guest who already chose to look around goes straight to the app.
+    return CachedVariables.token != null || CachedVariables.onBoard != null
+        ? RouteConstants.bottomNavBar
+        : RouteConstants.onBoarding;
   }
 
   @override
@@ -71,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     Text(
                       AppFunctions.translateText(
                           text: AppStrings.poweredBy, context: context),
-                      style: GoogleFonts.inter(
+                      style: appFont(
                           fontWeight: FontWeight.w300,
                           fontSize: 12.sp,
                           color: AppColors.whiteBackground),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../../../core/util/constants/app_colors/app_colors.dart';
 
@@ -27,7 +27,7 @@ class Numeral extends StatelessWidget {
         onPressed: onKeyPress,
         child: Text(
           '$number',
-          style: GoogleFonts.inter(
+          style: appFont(
               fontSize: 26.sp,
               fontWeight: FontWeight.w400,
               color: AppColors.black),

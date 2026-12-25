@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../../../../core/util/constants/app_colors/app_colors.dart';
 import '../../../../../../core/util/constants/app_icons/app_icons.dart';
@@ -105,7 +105,7 @@ class UserFormDataWidget extends StatelessWidget {
               cubit.genderValidation != null
                   ? Text(
                       "*${cubit.genderValidation!}",
-                      style: GoogleFonts.inter(
+                      style: appFont(
                         color: Colors.red,
                         fontSize: 12.sp,
                       ),
@@ -204,7 +204,7 @@ class UserFormDataWidget extends StatelessWidget {
                     TextSpan(
                         text: AppFunctions.translateText(
                             text: AppStrings.iAgreeTo, context: context),
-                        style: GoogleFonts.inter(
+                        style: appFont(
                           color: AppColors.black,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w500,
@@ -218,14 +218,14 @@ class UserFormDataWidget extends StatelessWidget {
                           },
                         text: AppFunctions.translateText(
                             text: AppStrings.privacyPolicy, context: context),
-                        style: GoogleFonts.inter(
+                        style: appFont(
                             color: AppColors.black,
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w500,
                             decoration: TextDecoration.underline)),
                     TextSpan(
                         text: ", ",
-                        style: GoogleFonts.inter(
+                        style: appFont(
                           color: AppColors.black,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w500,
@@ -241,7 +241,7 @@ class UserFormDataWidget extends StatelessWidget {
                         text: AppFunctions.translateText(
                             text: AppStrings.termsAndConditions,
                             context: context),
-                        style: GoogleFonts.inter(
+                        style: appFont(
                             color: AppColors.black,
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w500,
@@ -260,7 +260,7 @@ class UserFormDataWidget extends StatelessWidget {
               cubit.agreementValidation != null
                   ? Text(
                       "*${cubit.agreementValidation!}",
-                      style: GoogleFonts.inter(
+                      style: appFont(
                         color: Colors.red,
                         fontSize: 12.sp,
                       ),

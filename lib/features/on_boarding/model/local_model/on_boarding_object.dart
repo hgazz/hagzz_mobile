@@ -1,5 +1,3 @@
-
-
 class OnBoardingObject {
   String path;
   String title;

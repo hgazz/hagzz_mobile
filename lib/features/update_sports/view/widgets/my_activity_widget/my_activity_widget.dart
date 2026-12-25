@@ -1,9 +1,9 @@
+import 'package:bookit/core/design/sport_visuals.dart';
 import 'package:bookit/core/util/widgets/loading_widget/loading_widget.dart';
 import 'package:bookit/features/edit_profile/view_model/edit_profile_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 
 import '../../../../../core/util/constants/app_alert/app_alert.dart';
 import '../../../../../core/util/constants/app_colors/app_colors.dart';
@@ -63,14 +63,12 @@ class MyActivityWidget extends StatelessWidget {
                                 leading: Padding(
                                   padding:
                                       EdgeInsets.symmetric(horizontal: 15.w),
-                                  child: CircleAvatar(
-                                    radius: 12.r,
-                                    backgroundColor: AppColors.transparent,
-                                    child: SvgPicture.network(
-                                      data?.icon ?? "",
-                                      fit: BoxFit.scaleDown,
-                                    ),
-                                  ),
+                                  child: Icon(
+                                      SportVisual.of(
+                                              id: data?.id, name: data?.name)
+                                          .icon,
+                                      size: 26,
+                                      color: AppColors.black),
                                 ),
                                 contentPadding: EdgeInsets.zero,
                                 title: Row(

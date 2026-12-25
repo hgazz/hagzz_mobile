@@ -9,7 +9,7 @@ class AppAlert {
         style: ToastificationStyle.minimal,
         type: ToastificationType.success,
         alignment: Alignment.topCenter,
-        title: Text(message),
+        title: Text(message, maxLines: 4),
         autoCloseDuration: const Duration(seconds: 2),
       );
 
@@ -25,9 +25,9 @@ class AppAlert {
         type: ToastificationType.error,
         alignment: Alignment.topCenter,
         showProgressBar: hasDuration,
-        title: Text(message),
+        title: Text(message, maxLines: 4),
         autoCloseDuration: hasDuration != false
-            ? Duration(seconds: messageDuration ?? 2)
+            ? Duration(seconds: messageDuration ?? 4)
             : null,
       );
 }

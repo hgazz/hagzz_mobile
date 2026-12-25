@@ -1,13 +1,16 @@
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/formats.dart';
 import 'package:bookit/features/bottom_nav_bar/view_model/bottom_nav_bar_cubit.dart';
 import 'package:bookit/features/bottom_nav_bar/view_model/bottom_nav_bar_state.dart';
+import 'package:bookit/features/home/view/home_screen.dart';
+import 'package:bookit/features/profile/view/my_sessions_screen.dart';
+import 'package:bookit/features/profile/view/profile_screen.dart';
 import 'package:bookit/features/profile/view_model/my_sessions_cubit/my_sessions_cubit.dart';
+import 'package:bookit/features/search/view/search_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:upgrader/upgrader.dart';
-
-import '../../profile/model/enum_model/enum_details_models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -17,64 +20,60 @@ class BottomNavBar extends StatefulWidget {
 }
 
 class _BottomNavBarState extends State<BottomNavBar> {
-  Future<bool> checkConnection() async {
-    return await InternetConnection().hasInternetAccess;
-  }
+  static const _screens = [
+    HomeScreen(),
+    SearchScreen(),
+    MySessionsScreen(isBack: false),
+    ProfileScreen(),
+  ];
 
-  @override
-  void initState() {
-    // BottomNavBarCubit.get(context).changeIndex(0);
-
-    super.initState();
-  }
+  /// A tab is built when it is first opened and then keeps its place.
+  late final Set<int> _opened = {BottomNavBarCubit.get(context).currentIndex};
 
   @override
   Widget build(BuildContext context) {
+    final icons = [
+      (Symbols.home, 'nav.home'),
+      (Symbols.search, 'nav.explore'),
+      (Symbols.confirmation_number, 'nav.bookings'),
+      (Symbols.person, 'nav.account'),
+    ];
     return BlocConsumer<BottomNavBarCubit, BottomNavBarState>(
       listener: (context, state) {
-        var cubit = BottomNavBarCubit.get(context);
-        if (state is CheckForUpdateSuccessState) {
-          AppFunctions.logPrint(
-              message: "Resulttt: ${cubit.updateInfo?.updateAvailability}");
-        }
-
-        if (state is ChangeBottomNavBarState) {
-          if (cubit.currentIndex == 2) {
-            MySessionsCubit.get(context).mySessionsCategories =
-                MySessionsCategories.upcoming;
-            MySessionsCubit.get(context).page = 1;
-            MySessionsCubit.get(context).getMySessions();
-          }
+        if (BottomNavBarCubit.get(context).currentIndex ==
+            BottomNavBarCubit.bookings) {
+          context.read<MySessionsCubit>().load();
         }
       },
       builder: (context, state) {
-        var cubit = BottomNavBarCubit.get(context);
-        return Scaffold(
-          body: cubit.screen[cubit.currentIndex],
-          bottomNavigationBar: BottomNavigationBar(
-              backgroundColor: Color(0xffF2F2F2),
-              type: BottomNavigationBarType.fixed,
-              currentIndex: cubit.currentIndex,
-              onTap: (index) {
-                cubit.changeIndex(index);
-              },
-              items: cubit.authItems(context: context)),
-        );
-        return UpgradeAlert(
-          showLater: false,
-          showIgnore: false,
-          barrierDismissible: true,
-          showReleaseNotes: false,
-          dialogStyle: UpgradeDialogStyle.cupertino,
+        final cubit = BottomNavBarCubit.get(context);
+        _opened.add(cubit.currentIndex);
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark,
           child: Scaffold(
-            body: cubit.screen[cubit.currentIndex],
-            bottomNavigationBar: BottomNavigationBar(
-                type: BottomNavigationBarType.fixed,
-                currentIndex: cubit.currentIndex,
-                onTap: (index) {
-                  cubit.changeIndex(index);
-                },
-                items: cubit.authItems(context: context)),
+            body: IndexedStack(
+              // Lists come from the server in one language, so changing the
+              // language loads them again.
+              key: ValueKey(Localizations.localeOf(context)),
+              index: cubit.currentIndex,
+              children: [
+                for (var i = 0; i < _screens.length; i++)
+                  _opened.contains(i) ? _screens[i] : const SizedBox.shrink(),
+              ],
+            ),
+            bottomNavigationBar: DecoratedBox(
+              decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: Palette.line))),
+              child: NavigationBar(
+                selectedIndex: cubit.currentIndex,
+                onDestinationSelected: cubit.changeIndex,
+                destinations: [
+                  for (final (icon, label) in icons)
+                    NavigationDestination(
+                        icon: Icon(icon), label: context.t(label)),
+                ],
+              ),
+            ),
           ),
         );
       },

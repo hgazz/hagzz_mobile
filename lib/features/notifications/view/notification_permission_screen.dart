@@ -24,7 +24,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                 SizedBox(height: 24.h),
                 CustomTextWidget(
                   text: AppStrings.getNotified,
-                  fontSize: 24.sp,
+                  fontSize: 24,
                   fontWeight: FontWeight.w600,
                   color: AppColors.black,
                 ),
@@ -43,7 +43,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                           children: [
                             CustomTextWidget.server(
                               text: item.iconText,
-                              fontSize: 24.sp,
+                              fontSize: 24,
                               fontWeight: FontWeight.w600,
                               color: AppColors.black,
                             ),
@@ -51,7 +51,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                             Expanded(
                               child: CustomTextWidget(
                                 text: item.description,
-                                fontSize: 16.sp,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w400,
                                 color: AppColors.black,
                               ),
@@ -70,7 +70,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                     ),
                     child: CustomTextWidget(
                       text: AppStrings.notifyMe,
-                      fontSize: 16.sp,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: AppColors.black,
                     )),
@@ -83,7 +83,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                     onPressed: () {},
                     child: CustomTextWidget(
                       text: AppStrings.notNow,
-                      fontSize: 16.sp,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: AppColors.black,
                     )),

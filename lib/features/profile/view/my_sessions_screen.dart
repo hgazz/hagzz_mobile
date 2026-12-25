@@ -1,223 +1,160 @@
-import 'package:animated_conditional_builder/animated_conditional_builder.dart';
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
-import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
-import 'package:bookit/core/util/widgets/not_auth_widget/not_auth_widget.dart';
-import 'package:bookit/core/util/widgets/training_card_loading_widget/training_card_loading_widget.dart';
+import 'package:bookit/core/util/constants/app_alert/app_alert.dart';
 import 'package:bookit/core/util/widgets/training_card_widget/training_card_widget.dart';
-import 'package:bookit/features/profile/model/enum_model/enum_details_models.dart';
-import 'package:bookit/features/profile/view/widgets/header_widget.dart';
-import 'package:bookit/features/profile/view/widgets/my_booking_empty_widget/my_booking_empty_widget.dart';
-import 'package:bookit/features/profile/view/widgets/selected_my_sessions_widget.dart';
+import 'package:bookit/features/bottom_nav_bar/view_model/bottom_nav_bar_cubit.dart';
 import 'package:bookit/features/profile/view_model/my_sessions_cubit/my_sessions_cubit.dart';
+import 'package:bookit/features/venues/data/venues_api.dart';
+import 'package:bookit/features/venues/model/venue_models.dart';
+import 'package:bookit/features/venues/view/widgets/court_booking_card.dart';
+import 'package:bookit/features/venues/view_model/courts_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
-import '../../../core/util/constants/app_alert/app_alert.dart';
-
+/// Courts and trainings the player booked, upcoming and past.
 class MySessionsScreen extends StatefulWidget {
-  final bool isBack;
-
   const MySessionsScreen({super.key, required this.isBack});
+
+  final bool isBack;
 
   @override
   State<MySessionsScreen> createState() => _MySessionsScreenState();
 }
 
 class _MySessionsScreenState extends State<MySessionsScreen> {
-  final scrollController = ScrollController();
+  bool _past = false;
 
   @override
   void initState() {
-    MySessionsCubit.get(context).page = 1;
-    MySessionsCubit.get(context).mySessionsCategories =
-        MySessionsCategories.upcoming;
-
-    var cubit = MySessionsCubit.get(context);
-    scrollController.addListener(() {
-      if (scrollController.position.maxScrollExtent ==
-          scrollController.offset) {
-        if (cubit.totalPages >= cubit.page) {
-          cubit.getMySessions();
-        }
-      }
-    });
     super.initState();
+    context.read<MySessionsCubit>().load();
+  }
+
+  Future<void> _cancel(CourtBooking booking) async {
+    final confirmed = await showAppSheet<bool>(
+      context,
+      (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(context.t('bookings.cancelTitle'),
+              style: appFont(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Palette.ink)),
+          const SizedBox(height: 6),
+          Text(context.t('bookings.cancelText'),
+              style: appFont(fontSize: 14, color: Palette.inkSoft)),
+          const SizedBox(height: 20),
+          FilledButton(
+              key: const Key('confirm-cancel'),
+              style: FilledButton.styleFrom(
+                  backgroundColor: Palette.danger,
+                  foregroundColor: Palette.paper),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(context.t('bookings.cancel'))),
+          const SizedBox(height: 8),
+          OutlinedButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.t('bookings.keep'))),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await context.read<MySessionsCubit>().cancelCourt(booking);
+      if (mounted) {
+        AppAlert.success(
+            message: context.t('bookings.cancelled'), context: context);
+      }
+    } on VenuesException catch (error) {
+      if (!mounted) return;
+      AppAlert.error(
+          message: error.message ?? context.t('status.sendFailed'),
+          messageDuration: 5,
+          context: context);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: BlocConsumer<MySessionsCubit, MySessionsState>(
-        listener: (context, state) {
-          if (state is GetSavedDateErrorState) {
-            if (state.error.contains("[connection error]")) {
-              AppAlert.error(
-                  message: AppFunctions.translateText(
-                      text: AppStrings.lostConnectionMessage, context: context),
-                  context: context);
-            }
-          }
-        },
-        builder: (context, state) {
-          return SafeArea(
-            child: Column(
-              children: [
-                if (!widget.isBack)
-                  SizedBox(
-                    height: 5.h,
-                  ),
-                HeaderWidget(
-                  isShowBack: widget.isBack,
-                  backOnPressed: () {
-                    MySessionsCubit.get(context).clearData();
-                    AppFunctions.popNavigate(context: context);
-                  },
-                  title: AppFunctions.translateText(
-                      text: AppStrings.myBooking, context: context),
-                ),
-                if (CachedVariables.token != null) ...[
-                  const SelectedMySessionsWidget(),
-                  Expanded(
-                    child: BlocBuilder<MySessionsCubit, MySessionsState>(
-                      builder: (context, state) {
-                        var cubit = MySessionsCubit.get(context);
-                        var upcoming = cubit.upcomingMySessions;
-                        var past = cubit.pastMySessions;
-                        var isLoading = state is GetMySessionsLoadingState;
-                        return PageView(
-                          onPageChanged: (index) {
-                            if (index == 0) {
-                              cubit.changeDetailsCategory(
-                                  category: MySessionsCategories.upcoming);
-                            } else {
-                              cubit.changeDetailsCategory(
-                                  category: MySessionsCategories.past);
-                            }
-                          },
-                          controller: cubit.pageController,
-                          children: [
-                            AnimatedConditionalBuilder(
-                              condition: cubit.isUpcomingEmpty != null,
-                              builder: (context) => AnimatedConditionalBuilder(
-                                  condition: cubit.isUpcomingEmpty == false,
-                                  builder: (context) => ListView.separated(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 16.w, vertical: 16.h),
-                                        itemCount: isLoading
-                                            ? upcoming.length + 1
-                                            : upcoming.length,
-                                        itemBuilder:
-                                            (BuildContext context, int index) {
-                                          if (isLoading &&
-                                              upcoming.length == 0) {
-                                            return TrainingCardLoadingWidget();
-                                          }
-                                          if (index < upcoming.length) {
-                                            var current = upcoming[index];
-                                            return TrainingCardWidget(
-                                              isVertical: true,
-                                              isPast: false,
-                                              trainingItem: current,
-                                            );
-                                          } else {
-                                            return TrainingCardLoadingWidget();
-                                          }
-                                        },
-                                        separatorBuilder:
-                                            (BuildContext context, int index) {
-                                          return const SizedBox(height: 8);
-                                        },
-                                      ),
-                                  fallback: (context) => MyBookingEmptyWidget(
-                                        isPast: false,
-                                        isBack: widget.isBack,
-                                      )),
-                              fallback: (context) => ListView.separated(
-                                padding: EdgeInsets.all(16.r),
-                                itemBuilder:
-                                    (BuildContext context, int index) =>
-                                        TrainingCardWidget(
-                                            isVertical: true,
-                                            isPast: false,
-                                            trainingItem: null),
-                                separatorBuilder:
-                                    (BuildContext context, int index) =>
-                                        SizedBox(
-                                  height: 5.h,
-                                ),
-                                itemCount: 3,
-                              ),
-                            ),
-                            AnimatedConditionalBuilder(
-                              condition: cubit.isPastEmpty != null,
-                              builder: (context) => AnimatedConditionalBuilder(
-                                  condition: cubit.isPastEmpty == false,
-                                  builder: (context) => ListView.separated(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 16.w, vertical: 16.h),
-                                        itemCount: isLoading
-                                            ? past.length + 1
-                                            : past.length,
-                                        itemBuilder:
-                                            (BuildContext context, int index) {
-                                          if (isLoading && past.length == 0) {
-                                            return TrainingCardLoadingWidget();
-                                          }
-                                          if (index < past.length) {
-                                            var current = past[index];
-                                            return TrainingCardWidget(
-                                              isVertical: true,
-                                              isPast: false,
-                                              trainingItem: current,
-                                            );
-                                          } else {
-                                            return TrainingCardLoadingWidget();
-                                          }
-                                        },
-                                        separatorBuilder:
-                                            (BuildContext context, int index) {
-                                          return const SizedBox(height: 8);
-                                        },
-                                      ),
-                                  fallback: (context) => MyBookingEmptyWidget(
-                                        isPast: true,
-                                        isBack: widget.isBack,
-                                      )),
-                              fallback: (context) => ListView.separated(
-                                padding: EdgeInsets.all(16.r),
-                                itemBuilder:
-                                    (BuildContext context, int index) =>
-                                        TrainingCardWidget(
-                                            isVertical: true,
-                                            isPast: false,
-                                            trainingItem: null),
-                                separatorBuilder:
-                                    (BuildContext context, int index) =>
-                                        SizedBox(
-                                  height: 5.h,
-                                ),
-                                itemCount: 3,
-                              ),
-                            ),
-                          ],
-                        );
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+            automaticallyImplyLeading: widget.isBack,
+            title: Text(context.t('bookings.title'))),
+        body: CachedVariables.token == null
+            ? StatusView.signIn(context,
+                title: context.t('bookings.guestTitle'),
+                message: context.t('bookings.guestText'))
+            : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: SegmentedTabs<bool>(
+                      values: {
+                        false: context.t('bookings.upcoming'),
+                        true: context.t('bookings.past'),
                       },
+                      selected: _past,
+                      onChanged: (past) => setState(() => _past = past),
                     ),
                   ),
-                ],
-                if (CachedVariables.token == null)
                   Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: NotAuthWidget(),
-                    ),
-                  )
-              ],
-            ),
-          );
-        },
+                      child: BlocBuilder<MySessionsCubit, MySessionsState>(
+                          builder: _list)),
+                ],
+              ),
+      );
+
+  Widget _list(BuildContext context, MySessionsState state) {
+    final cubit = context.read<MySessionsCubit>();
+    if (state.status == LoadStatus.loading) {
+      return const LoadingList(itemHeight: 132);
+    }
+    if (state.status == LoadStatus.failed) {
+      return StatusView.error(context, cubit.load);
+    }
+    final courts = _past ? state.pastCourts : state.upcomingCourts;
+    final trainings = _past ? state.pastTrainings : state.upcomingTrainings;
+    if (courts.isEmpty && trainings.isEmpty) {
+      if (state.incomplete) return StatusView.error(context, cubit.load);
+      return _past
+          ? StatusView(
+              icon: Symbols.history, title: context.t('bookings.emptyPast'))
+          : StatusView(
+              icon: Symbols.confirmation_number,
+              title: context.t('bookings.emptyUpcoming'),
+              message: context.t('bookings.emptyUpcomingText'),
+              actionLabel: context.t('bookings.find'),
+              onAction: () {
+                BottomNavBarCubit.get(context)
+                    .changeIndex(BottomNavBarCubit.explore);
+                Navigator.popUntil(context, (route) => route.isFirst);
+              });
+    }
+    return RefreshIndicator(
+      onRefresh: cubit.load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          for (final booking in courts) ...[
+            CourtBookingCard(booking,
+                onCancel: booking.canCancel ? () => _cancel(booking) : null),
+            const SizedBox(height: 12),
+          ],
+          for (final training in trainings) ...[
+            TrainingCardWidget(
+                isVertical: true, isPast: true, trainingItem: training),
+            const SizedBox(height: 12),
+          ],
+          if (state.incomplete)
+            TextButton.icon(
+                onPressed: cubit.load,
+                icon: const Icon(Symbols.refresh),
+                label: Text(context.t('status.errorTitle'))),
+        ],
       ),
     );
   }

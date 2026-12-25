@@ -7,8 +7,10 @@ import '../../../../../core/util/constants/app_colors/app_colors.dart';
 class StepperWidget extends StatelessWidget {
   final bool isSelected;
 
-  const StepperWidget({super.key,
-  required this.isSelected,});
+  const StepperWidget({
+    super.key,
+    required this.isSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +18,8 @@ class StepperWidget extends StatelessWidget {
       height: 6.h,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15.r),
-        color: isSelected?AppColors.lemonColor:AppColors.greyWithOpacityColor,
+        color:
+            isSelected ? AppColors.lemonColor : AppColors.greyWithOpacityColor,
       ),
     );
   }

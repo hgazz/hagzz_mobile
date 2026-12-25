@@ -1,16 +1,16 @@
-import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
-import 'package:bookit/core/util/widgets/text_widgets/custom_text_widget.dart';
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/formats.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 class ProfileMenuItemWidget extends StatelessWidget {
   final String title;
-  final String icon;
+  final IconData icon;
   final void Function()? onTap;
   final void Function()? onLongPress;
   final Widget? trailing;
+  final bool danger;
 
   const ProfileMenuItemWidget(
       {super.key,
@@ -18,31 +18,48 @@ class ProfileMenuItemWidget extends StatelessWidget {
       required this.icon,
       required this.onTap,
       this.trailing,
-      this.onLongPress});
+      this.onLongPress,
+      this.danger = false});
 
   @override
   Widget build(BuildContext context) {
+    final color = danger ? Palette.danger : Palette.ink;
     return ListTile(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.r),
-      ),
       onTap: onTap,
       onLongPress: onLongPress,
-      minVerticalPadding: 16,
-      leading: SvgPicture.asset(
-        icon,
-        width: 24.w,
-        height: 24.h,
-      ),
-      title: CustomTextWidget(
-        text: title,
-        fontSize: 16.sp,
-        fontWeight: FontWeight.w500,
-        color: title == AppStrings.signOut || title == AppStrings.deleteAccount
-            ? AppColors.orangeRedColor
-            : AppColors.black,
-      ),
-      trailing: trailing,
+      minTileHeight: 56,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(icon, size: 24, color: color),
+      title: Text(context.t(title),
+          style:
+              appFont(fontSize: 15, fontWeight: FontWeight.w500, color: color)),
+      trailing: trailing ??
+          (danger
+              ? null
+              : Icon(
+                  context.isArabic
+                      ? Symbols.chevron_left
+                      : Symbols.chevron_right,
+                  size: 22,
+                  color: Palette.inkSoft)),
     );
   }
+}
+
+/// Menu lines that belong together.
+class MenuGroup extends StatelessWidget {
+  const MenuGroup({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Material(
+          color: Palette.paper,
+          borderRadius: BorderRadius.circular(Corner.card),
+          clipBehavior: Clip.antiAlias,
+          child: Column(children: children),
+        ),
+      );
 }

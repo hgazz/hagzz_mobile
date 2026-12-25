@@ -31,7 +31,7 @@ class FilterWidget extends StatelessWidget {
                     children: [
                       CustomTextWidget(
                           text: AppStrings.quickFilters,
-                          fontSize: 14.sp,
+                          fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: AppColors.black),
                       SizedBox(
@@ -42,7 +42,7 @@ class FilterWidget extends StatelessWidget {
                         runSpacing: 8.h,
                         children: filter.map((e) {
                           bool isSelected = cubit.selectedQuickFilters
-                              .contains(filter.indexOf(e));
+                              .contains(cubit.quickFilters.indexOf(e));
                           AppFunctions.logPrint(message: "EEEEEE: $e");
                           return IntrinsicWidth(
                             child: FilterChipWidget(
@@ -63,17 +63,13 @@ class FilterWidget extends StatelessWidget {
                         AppStrings.startsWithin,
                         cubit.daysFilters,
                         cubit.selectedDaysFilters,
-                            (index) {
+                        (index) {
                           showDateRangePicker(
                               context: context,
                               firstDate: DateTime.now(),
                               lastDate: DateTime(
-                                DateTime
-                                    .now()
-                                    .year,
-                                DateTime
-                                    .now()
-                                    .month + 6,
+                                DateTime.now().year,
+                                DateTime.now().month + 6,
                               )).then((value) {
                             if (value != null) {
                               cubit.startDate =
@@ -81,11 +77,11 @@ class FilterWidget extends StatelessWidget {
                               cubit.endDate =
                                   DateFormat('yyyy-MM-dd').format(value.end);
                               cubit.daysFilters[0] =
-                              '${cubit.startDate} -> ${cubit.endDate}';
+                                  '${cubit.startDate} – ${cubit.endDate}';
                             } else {
                               cubit.startDate = '';
                               cubit.endDate = '';
-                              cubit.daysFilters[0] = 'Select Date Range';
+                              cubit.daysFilters[0] = AppStrings.selectDateRange;
                             }
                             cubit.changeSelectedDaysFilters(index);
                           });
@@ -110,8 +106,8 @@ class FilterWidget extends StatelessWidget {
                       ),
                       _displayFilters(AppStrings.level, cubit.levelFilters,
                           cubit.selectedLevelFilters, (index) {
-                            cubit.changeSelectedLevelFilters(index);
-                          }),
+                        cubit.changeSelectedLevelFilters(index);
+                      }),
                       SizedBox(
                         height: 16.h,
                       ),
@@ -119,7 +115,7 @@ class FilterWidget extends StatelessWidget {
                         AppStrings.ageGroup,
                         cubit.ageGroupFilters,
                         cubit.selectedAgeGroupFilters,
-                            (index) {
+                        (index) {
                           cubit.changeSelectedAgeGroupFilters(index);
                         },
                       ),
@@ -130,7 +126,7 @@ class FilterWidget extends StatelessWidget {
                         AppStrings.gender,
                         cubit.genderFilters,
                         [cubit.selectedGenderFilterIndex],
-                            (index) {
+                        (index) {
                           cubit.changeSelectedGenderFilter(index);
                         },
                       ),
@@ -153,7 +149,7 @@ class FilterWidget extends StatelessWidget {
                   child: CustomTextWidget(
                     text: AppStrings.applyFilter,
                     fontWeight: FontWeight.w500,
-                    fontSize: 16.sp,
+                    fontSize: 16,
                     color: AppColors.black,
                   ),
                 )),
@@ -172,7 +168,7 @@ Widget _displayFilters(String filterTitle, List<String> filters,
     children: [
       CustomTextWidget(
           text: filterTitle,
-          fontSize: 14.sp,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
           color: AppColors.black),
       SizedBox(

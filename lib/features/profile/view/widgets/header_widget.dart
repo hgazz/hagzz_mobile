@@ -1,7 +1,7 @@
-import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/widgets/text_widgets/medium_text_widget/medium_text_widget.dart';
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class HeaderWidget extends StatelessWidget {
@@ -30,62 +30,31 @@ class HeaderWidget extends StatelessWidget {
       assert(trailingIcon != null && trailingIcon!.isNotEmpty,
           'trailingIcon should not be null or empty if trailingOnPressed is used');
     }
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 16.w),
+    return SizedBox(
+      height: 56,
       child: Row(
         children: [
-          isShowBack ?? true
-              ? InkWell(
-                  onTap: backOnPressed,
-                  child: Container(
-                    height: 42.h,
-                    width: 42.w,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16.r),
-                      color: AppColors.surfaceContainer,
-                    ),
-                    child: Icon(
-                      Icons.arrow_back_outlined,
-                      size: 24,
-                    ),
-                  ),
-                )
-              // Container(
-              //         color: Colors.blue,
-              //         child: IconButton.filledTonal(
-              //             style: IconButton.styleFrom(
-              //                 backgroundColor: AppColors.surfaceContainer,
-              //                 shape: RoundedRectangleBorder(
-              //                   borderRadius: BorderRadius.circular(16.r),
-              //                 )),
-              //             onPressed: backOnPressed,
-              //             icon: ),
-              //       )
-              : SizedBox.shrink(),
           if (isShowBack ?? true)
-            SizedBox(
-              width: 10.w,
-            ),
+            BackButton(onPressed: backOnPressed)
+          else
+            const SizedBox(width: 16),
           Expanded(
-            child: MediumTextWidget(
-              text: title,
-              fontSize: titleFontSize ?? 20,
-              fontWeight: titleFontWeight,
+            child: Semantics(
+              header: true,
+              child: Text(title.isEmpty ? '' : title.tr(context: context),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: appFont(
+                      fontSize: titleFontSize ?? 20,
+                      fontWeight: titleFontWeight ?? FontWeight.w700,
+                      color: Palette.ink)),
             ),
-          ),
-          SizedBox(
-            width: 16.w,
           ),
           if (trailingIcon != null)
-            IconButton.filledTonal(
-                style: IconButton.styleFrom(
-                    minimumSize: Size(42.w, 42.h),
-                    backgroundColor: AppColors.surfaceContainer,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.r),
-                    )),
+            IconButton(
                 onPressed: trailingOnPressed,
                 icon: SvgPicture.asset(trailingIcon!)),
+          const SizedBox(width: 8),
         ],
       ),
     );

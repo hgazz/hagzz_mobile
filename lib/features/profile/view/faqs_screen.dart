@@ -1,3 +1,6 @@
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
 import 'package:bookit/core/util/widgets/loading_widget/loading_widget.dart';
 import 'package:bookit/core/util/widgets/my_error_widget/my_error_widget.dart';
@@ -8,7 +11,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/util/constants/app_strings/app_strings.dart';
-import '../../../core/util/widgets/bottom_widget/bottom_widget.dart';
 import '../model/faq_model.dart';
 import 'widgets/header_widget.dart';
 
@@ -49,6 +51,12 @@ class _FAQsScreenState extends State<FAQsScreen> {
                     );
                   } else if (state is GetFaqsSuccessState) {
                     final List<FaqModel> faqs = state.faqs;
+                    if (faqs.isEmpty) {
+                      return StatusView(
+                          icon: Symbols.quiz,
+                          title: context.t('account.noFaqs'),
+                          message: context.t('account.noFaqsText'));
+                    }
                     return SingleChildScrollView(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Column(
@@ -77,7 +85,7 @@ class _FAQsScreenState extends State<FAQsScreen> {
                                   padding:
                                       EdgeInsets.symmetric(horizontal: 16.w),
                                   child: Align(
-                                    alignment: Alignment.centerLeft,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child: Wrap(
                                       alignment: WrapAlignment.start,
                                       crossAxisAlignment:
@@ -85,7 +93,7 @@ class _FAQsScreenState extends State<FAQsScreen> {
                                       children: [
                                         CustomTextWidget.server(
                                           text: faqs[index].question,
-                                          fontSize: 16.sp,
+                                          fontSize: 16,
                                           fontWeight: FontWeight.w700,
                                           color: AppColors.black,
                                           maxLine: 10,
@@ -107,7 +115,7 @@ class _FAQsScreenState extends State<FAQsScreen> {
                                       children: [
                                         CustomTextWidget.server(
                                           text: faqs[index].answer,
-                                          fontSize: 16.sp,
+                                          fontSize: 16,
                                           fontWeight: FontWeight.w400,
                                           maxLine: 10,
                                           color: AppColors.black,
@@ -129,7 +137,6 @@ class _FAQsScreenState extends State<FAQsScreen> {
                         ],
                       ),
                     );
-
                   }
                   return MyErrorWidget(
                     onPressed: () {

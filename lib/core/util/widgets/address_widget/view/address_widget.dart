@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:animated_conditional_builder/animated_conditional_builder.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/widgets/address_widget/model/address_model.dart';
@@ -9,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../constants/app_colors/app_colors.dart';
 import '../../../constants/app_icons/app_icons.dart';
@@ -26,11 +27,11 @@ class AddressWidget extends StatefulWidget {
 
 class _AddressWidgetState extends State<AddressWidget> {
   var borderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(32.r),
+      borderRadius: BorderRadius.circular(Corner.control),
       borderSide: const BorderSide(color: AppColors.lightGreyColor));
 
   var errorBorderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(32.r),
+      borderRadius: BorderRadius.circular(Corner.control),
       borderSide: const BorderSide(color: AppColors.redColor));
 
   DropdownStyleData dropdownStyleData = DropdownStyleData(
@@ -43,7 +44,7 @@ class _AddressWidgetState extends State<AddressWidget> {
         border: Border.all(color: AppColors.greyBorderColor)),
   );
 
-  var textStyle = GoogleFonts.inter(
+  var textStyle = appFont(
       fontWeight: FontWeight.w500, fontSize: 14.sp, color: AppColors.black);
 
   var contentPadding = EdgeInsets.symmetric(horizontal: 10.r, vertical: 16.h);

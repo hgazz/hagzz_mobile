@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../session/model/local_model/checkout_model.dart';
 import '../../../session/view_model/session_cubit.dart';
@@ -25,7 +25,7 @@ class NotificationCardWidget extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Row(
@@ -65,14 +65,14 @@ class NotificationCardWidget extends StatelessWidget {
                         text: TextSpan(children: [
                         TextSpan(
                             text: "${data?.training?.trainingName ?? ''} ",
-                            style: GoogleFonts.inter(
+                            style: appFont(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w500,
                               color: AppColors.black,
                             )),
                         TextSpan(
                             text: data?.description ?? "",
-                            style: GoogleFonts.inter(
+                            style: appFont(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w400,
                               color: AppColors.textGreyColor,
@@ -119,7 +119,7 @@ class NotificationCardWidget extends StatelessWidget {
                                           isNotification: true));
                                 }
                               },
-                              icon: data?.type == 2
+                              icon: data?.type == "2"
                                   ? Icon(
                                       Icons.arrow_forward_outlined,
                                       color: AppColors.black,
@@ -131,7 +131,9 @@ class NotificationCardWidget extends StatelessWidget {
                                       AppFunctions.getNotificationBottomString(
                                           type: data?.type == "cancel_booking"
                                               ? 1
-                                              : int.parse(data?.type ?? "0")),
+                                              : int.tryParse(
+                                                      data?.type ?? "0") ??
+                                                  0),
                                   context: context));
                         },
                       )

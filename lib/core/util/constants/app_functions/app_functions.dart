@@ -262,7 +262,9 @@ class AppFunctions {
   static showError({required ErrorResponseModel error, required context}) {
     if (error.errors != null) {
       error.errors?.forEach((key, value) {
-        AppAlert.error(message: value[0], context: context);
+        AppAlert.error(
+            message: value is List ? '${value.firstOrNull ?? ''}' : '$value',
+            context: context);
       });
     } else {
       AppAlert.error(message: error.message ?? '', context: context);

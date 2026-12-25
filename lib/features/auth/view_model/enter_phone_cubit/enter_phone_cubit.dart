@@ -28,25 +28,23 @@ class EnterPhoneCubit extends Cubit<EnterPhoneState> {
   Future<void> login() async {
     emit(LoginLoadingState());
     await DioHelper.postData(
-          url: EndPoints.login,
-          data: {
-            "phone": phoneNumberController.text.replaceAll(" ", ""),
-            "fcm_token": await CachedVariables.fcmToken,
-            "country_code": countryCode,
-            "send_type": "whatsapp",
-          },
-        )
-        .then((value) {
-          if (value.statusCode == 200) {
-            emit(LoginSuccessState());
-          } else if (value.statusCode == 400) {
-            emit(UserNotFoundState());
-          }
-        })
-        .catchError((error) {
-          AppFunctions.logPrint(message: "Error $error");
-          emit(LoginErrorState(error: error.toString()));
-        });
+      url: EndPoints.login,
+      data: {
+        "phone": phoneNumberController.text.replaceAll(" ", ""),
+        "fcm_token": await CachedVariables.fcmToken,
+        "country_code": countryCode,
+        "send_type": "whatsapp",
+      },
+    ).then((value) {
+      if (value.statusCode == 200) {
+        emit(LoginSuccessState());
+      } else if (value.statusCode == 400) {
+        emit(UserNotFoundState());
+      }
+    }).catchError((error) {
+      AppFunctions.logPrint(message: "Error $error");
+      emit(LoginErrorState(error: error.toString()));
+    });
   }
 
   String countryCode = "+20";

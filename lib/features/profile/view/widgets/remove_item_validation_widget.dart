@@ -17,7 +17,7 @@ class RemoveItemValidationWidget extends StatelessWidget {
         children: [
           CustomTextWidget(
             text: AppStrings.removeItemValidationMessage,
-            fontSize: 14.sp,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
             color: AppColors.greyColor,
             maxLine: 3,
@@ -37,7 +37,7 @@ class RemoveItemValidationWidget extends StatelessWidget {
                     child: CustomTextWidget(
                       text: AppStrings.buttonNoKeepIt,
                       color: AppColors.black,
-                      fontSize: 16.sp,
+                      fontSize: 16,
                       maxLine: 2,
                       fontWeight: FontWeight.w500,
                     ),
@@ -58,7 +58,7 @@ class RemoveItemValidationWidget extends StatelessWidget {
                     child: CustomTextWidget(
                       text: AppStrings.buttonYesRemoveIt,
                       color: AppColors.black,
-                      fontSize: 16.sp,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

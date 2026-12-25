@@ -1,7 +1,5 @@
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
-import 'package:bookit/core/util/constants/app_images/app_images.dart';
-import 'package:bookit/core/util/widgets/circle_image_widget/circle_image_widget.dart';
-import 'package:bookit/core/util/widgets/container_with_circle_shape_with_white_background_color_widget/container_with_circle_shape_with_white_background_color_widget.dart';
+import 'package:bookit/core/design/sport_visuals.dart';
+import 'package:bookit/features/home/view/widgets/academy_card.dart';
 import 'package:bookit/core/util/widgets/following_and_notifications_bottom_widget/model/type_data.dart';
 import 'package:bookit/core/util/widgets/following_and_notifications_bottom_widget/view/following_and_notifications_bottom_widget.dart';
 import 'package:bookit/core/util/widgets/statistic_data_widget/statistic_data_widget.dart';
@@ -22,18 +20,17 @@ class AcademyDataWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppFunctions.logPrint(message: "imageee: ${data?.image}");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            data?.image != ""
-                ? CircleImageWidget(image: data?.image ?? "")
-                : ContainerWithCircleShapeWithWhiteBackgroundColorWidget(
-                    image: AppImages.defaultAcademyImage,
-                    isDetails: true,
-                  ),
+            AcademyLogo(
+                url: data?.image,
+                size: 72,
+                sport: SportVisual.of(
+                    name:
+                        (data?.specialization ?? '').split(',').first.trim())),
             SizedBox(
               width: 32.w,
             ),

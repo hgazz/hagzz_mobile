@@ -7,9 +7,7 @@ import 'package:bookit/core/util/widgets/loading_widget/loading_widget.dart';
 import 'package:bookit/core/util/widgets/text_widgets/custom_text_widget.dart';
 import 'package:bookit/features/session/model/payment_data_model/payment_data_model.dart';
 import 'package:bookit/features/session/model/web_view_data_model/web_view_data_model.dart';
-import 'package:bookit/features/session/view/session_checkout_screen/widgets/session_checkout_details_widget.dart';
 import 'package:bookit/features/session/view/session_checkout_screen/widgets/session_checkout_summary_widget.dart';
-import 'package:bookit/features/session/view/session_checkout_screen/widgets/session_checkout_total_widget.dart';
 import 'package:bookit/features/session/view_model/session_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,7 +19,6 @@ import '../../../profile/view/widgets/header_widget.dart';
 import '../../model/local_model/checkout_model.dart';
 import '../../model/training_details_response_model.dart';
 import '../widgets/failed_bottom_sheet_widget.dart';
-import '../widgets/session_details_widget/widgets/session_details_organized_by_section_widget.dart';
 import '../widgets/terms_and_conditions_bottom_sheet_widget.dart';
 
 class SessionCheckOutScreen extends StatefulWidget {
@@ -92,9 +89,10 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
             if (state is OpenPaymentSuccessState) {
               cubit.buildPaymentSdk(
                   context: context,
-                  price: double.parse(
-                    "${cubit.trainingDetailsResponseModel?.data?.training?.discountPrice != 0 ? cubit.trainingDetailsResponseModel?.data?.training?.discountPrice : cubit.trainingDetailsResponseModel?.data?.training?.price}",
-                  ));
+                  price: (cubit.trainingDetailsResponseModel?.data?.training
+                              ?.finalPrice ??
+                          0)
+                      .toDouble());
             }
             if (state is BuildPaymentSdkSuccessState) {
               await cubit
@@ -107,11 +105,17 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                 AppFunctions.logPrint(message: value.toString());
                 if (value) {
                   AnalyticsService.logBookingSuccess(
-                    sessionId: cubit.trainingDetailsResponseModel?.data?.training?.id ?? 0,
-                    sessionName: cubit.trainingDetailsResponseModel?.data?.training?.name?.toString() ?? '',
-                    price: double.tryParse(
-                          "${cubit.trainingDetailsResponseModel?.data?.training?.discountPrice != 0 ? cubit.trainingDetailsResponseModel?.data?.training?.discountPrice : cubit.trainingDetailsResponseModel?.data?.training?.price}",
-                        ) ?? 0,
+                    sessionId: cubit
+                            .trainingDetailsResponseModel?.data?.training?.id ??
+                        0,
+                    sessionName: cubit
+                            .trainingDetailsResponseModel?.data?.training?.name
+                            ?.toString() ??
+                        '',
+                    price: (cubit.trainingDetailsResponseModel?.data?.training
+                                ?.finalPrice ??
+                            0)
+                        .toDouble(),
                     orderId: state.orderId,
                   );
                   ReviewService.requestReviewAfterBooking();
@@ -132,7 +136,7 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                             padding: EdgeInsets.symmetric(vertical: 12.0.h),
                             child: CustomTextWidget(
                               text: AppStrings.backToTraining,
-                              fontSize: 16.sp,
+                              fontSize: 16,
                               fontWeight: FontWeight.w500,
                               color: AppColors.black,
                             ),
@@ -191,36 +195,11 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                               padding: EdgeInsets.all(16.w),
                               child: Column(
                                 children: [
-                                  SessionCheckoutDetailsWidget(
-                                    training: cubit.trainingDetailsResponseModel
-                                            ?.data?.training ??
-                                        Training(),
-                                  ),
-                                  SizedBox(
-                                    height: 18.h,
-                                  ),
-                                  SessionDetailsOrganizedBySectionWidget(
-                                    training: cubit.trainingDetailsResponseModel
-                                            ?.data?.training ??
-                                        Training(),
-                                  ),
-                                  SizedBox(
-                                    height: 18.h,
-                                  ),
                                   SessionCheckoutSummaryWidget(
                                     training: cubit.trainingDetailsResponseModel
                                             ?.data?.training ??
                                         Training(),
                                   ),
-                                  SizedBox(
-                                    height: 18.h,
-                                  ),
-                                  SessionCheckoutTotalWidget(
-                                      training: cubit
-                                              .trainingDetailsResponseModel
-                                              ?.data
-                                              ?.training ??
-                                          Training()),
                                 ],
                               ),
                             ),
@@ -246,9 +225,13 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                                         child:
                                             TermsAndConditionsBottomSheetWidget(
                                           cubit: cubit,
-                                          price: double.parse(
-                                            "${cubit.trainingDetailsResponseModel?.data?.training?.discountPrice != 0 ? cubit.trainingDetailsResponseModel?.data?.training?.discountPrice : cubit.trainingDetailsResponseModel?.data?.training?.price}",
-                                          ),
+                                          price: (cubit
+                                                      .trainingDetailsResponseModel
+                                                      ?.data
+                                                      ?.training
+                                                      ?.finalPrice ??
+                                                  0)
+                                              .toDouble(),
                                           training: cubit
                                                   .trainingDetailsResponseModel
                                                   ?.data
@@ -268,7 +251,7 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
                                         EdgeInsets.symmetric(vertical: 12.0.h),
                                     child: CustomTextWidget(
                                         text: AppStrings.continueText,
-                                        fontSize: 16.sp,
+                                        fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.black),
                                   ),

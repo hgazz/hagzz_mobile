@@ -30,7 +30,7 @@ class OutLineIconBottomWidget extends StatelessWidget {
           children: [
             CustomTextWidget(
               text: text,
-              fontSize: 12.sp,
+              fontSize: 12,
               fontWeight: FontWeight.w400,
               color: AppColors.black,
             ),
@@ -54,7 +54,7 @@ class OutLineIconBottomWidget extends StatelessWidget {
     //     icon: icon,
     //     label: CustomTextWidget(
     //       text: text,
-    //       fontSize: 12.sp,
+    //       fontSize: 12,
     //       fontWeight: FontWeight.w400,
     //       color: AppColors.black,
     //     ));

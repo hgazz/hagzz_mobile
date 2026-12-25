@@ -1,7 +1,7 @@
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 class TextBottomWidget extends StatelessWidget {
   final String text;
@@ -24,7 +24,7 @@ class TextBottomWidget extends StatelessWidget {
         onTap: onTap,
         child: Text(
           AppFunctions.translateText(text: text, context: context),
-          style: GoogleFonts.inter(
+          style: appFont(
             color: textColor ?? Colors.black,
             fontWeight: FontWeight.w500,
             fontSize: (fontSize ?? 15).sp,

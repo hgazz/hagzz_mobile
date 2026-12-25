@@ -82,7 +82,7 @@ class CoachesEmptyWidget extends StatelessWidget {
                         ),
                     fallback: (context) => CustomTextWidget(
                           text: AppStrings.thereIsNoCoaches,
-                          fontSize: 16.sp,
+                          fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: AppColors.black,
                         )),

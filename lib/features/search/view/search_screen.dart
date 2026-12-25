@@ -1,247 +1,374 @@
-import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/constants/app_icons/app_icons.dart';
+import 'dart:async';
+
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
+import 'package:bookit/core/design/sport_visuals.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
-import 'package:bookit/core/util/widgets/text_widgets/title_text_widget/title_text_widget.dart';
-import 'package:bookit/features/search/view/widgets/filter_chip_widget.dart';
+import 'package:bookit/core/util/widgets/training_card_widget/training_card_widget.dart';
+import 'package:bookit/features/auth/model/api_models/sports_model.dart';
+import 'package:bookit/features/auth/view_model/choose_sports_cubit/choose_sports_cubit.dart';
+import 'package:bookit/features/profile/view/widgets/bottom_sheet_widget.dart';
 import 'package:bookit/features/search/view/widgets/filter_widget.dart';
-import 'package:bookit/features/search/view/widgets/search_list_widget.dart';
-import 'package:bookit/features/search/view/widgets/sports_filter_widget.dart';
-import 'package:bookit/features/search/view/widgets/white_rounded_text_form_field.dart';
+import 'package:bookit/features/search/view_model/explore_cubit.dart';
 import 'package:bookit/features/search/view_model/search_cubit.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:bookit/features/venues/view/widgets/court_card.dart';
+import 'package:bookit/features/venues/view/widgets/day_strip.dart';
+import 'package:bookit/features/venues/view_model/courts_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
-import '../../../core/helper/cach/cached_variables.dart';
-import '../../../core/util/constants/app_alert/app_alert.dart';
-import '../../../core/util/constants/app_functions/app_functions.dart';
-import '../../auth/view_model/choose_sports_cubit/choose_sports_cubit.dart';
-import '../../profile/view/widgets/bottom_sheet_widget.dart';
-
-class SearchScreen extends StatefulWidget {
+/// Find a court or a training.
+class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => CourtsCubit(), child: const _ExploreView());
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class _ExploreView extends StatefulWidget {
+  const _ExploreView();
+
+  @override
+  State<_ExploreView> createState() => _ExploreViewState();
+}
+
+class _ExploreViewState extends State<_ExploreView> {
+  final _text = TextEditingController();
+  Timer? _typing;
+
   @override
   void initState() {
-    SearchCubit.get(context).getSearchData();
-    SearchCubit.get(context).getAreas();
-    ChooseSportsCubit.get(context).getSports();
-
     super.initState();
+    final explore = context.read<ExploreCubit>().state;
+    final search = SearchCubit.get(context);
+    search.searchController.clear();
+    search.chooseSport(explore.sportId);
+    search.getSearchData();
+    search.getAreas();
+    context.read<CourtsCubit>().filterBySport(explore.sportId);
+    ChooseSportsCubit.get(context).getSports();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: BlocConsumer<SearchCubit, SearchState>(
-        listener: (context, state) {
-          if (state is GetDefaultSearchDataErrorState) {
-            if (state.error.contains("[connection error]")) {
-              AppAlert.error(
-                  message: AppFunctions.translateText(
-                      text: AppStrings.lostConnectionMessage, context: context),
-                  context: context,
-                  hasDuration: false);
-            }
-          }
+  void dispose() {
+    _typing?.cancel();
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _search(String text) {
+    _typing?.cancel();
+    _typing = Timer(const Duration(milliseconds: 400), () {
+      SearchCubit.get(context)
+        ..searchController.text = text.trim()
+        ..getSearchData();
+      context.read<CourtsCubit>().search(text.trim());
+    });
+  }
+
+  void _clear() {
+    _typing?.cancel();
+    _text.clear();
+    final search = SearchCubit.get(context)..clearFilters();
+    search.searchController.clear();
+    context.read<CourtsCubit>().search('');
+    final explore = context.read<ExploreCubit>();
+    if (explore.state.sportId == null) {
+      search.getSearchData();
+    } else {
+      explore.changeSport(null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocConsumer<ExploreCubit, ({ExploreMode mode, int? sportId})>(
+        listenWhen: (before, now) => before.sportId != now.sportId,
+        listener: (context, explore) {
+          SearchCubit.get(context)
+            ..chooseSport(explore.sportId)
+            ..getSearchData();
+          context.read<CourtsCubit>().filterBySport(explore.sportId);
         },
-        builder: (context, state) {
-          return SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        builder: (context, explore) {
+          final courts = explore.mode == ExploreMode.courts;
+          return Scaffold(
+            appBar: AppBar(
+                automaticallyImplyLeading: false,
+                title: Text(context.t('explore.title'))),
+            body: Column(
               children: [
-                SizedBox(
-                  height: 5.h,
-                ),
                 Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 5.h),
-                  child: TitleTextWidget(text: AppStrings.exploreActivities),
-                ),
-                SizedBox(
-                  height: 5.h,
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 4,
-                        child: WhiteRoundedTextFormField(
-                          controller: SearchCubit.get(context).searchController,
-                          onChanged: (p0) {
-                            if (p0.isEmpty) {
-                              SearchCubit.get(context).getSearchData();
-                              return;
-                            } else if (p0.length > 2) {
-                              SearchCubit.get(context).getSearchData();
-                            }
-                          },
-                          validator: (p0) {},
-                          keyboardType: TextInputType.text,
-                          hintText: AppStrings.searchHintText.tr(),
-                          borderSide: const BorderSide(
-                            color: AppColors.greyBorderColor,
-                          ),
-                          prefixIcon: SvgPicture.asset(AppIcons.searchSvg),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 8.w,
-                      ),
-                      Expanded(
-                        child: BlocConsumer<SearchCubit, SearchState>(
-                          listener: (context, state) {
-                            // TODO: implement listener
-                          },
-                          builder: (context, state) {
-                            var cubit = SearchCubit.get(context);
-                            return InkWell(
-                              onTap: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  builder: (context) => BottomSheetWidget(
-                                      title: AppStrings.activities,
-                                      height:
-                                          MediaQuery.of(context).size.height *
-                                              0.65,
-                                      child: SportsFilterWidget()),
-                                );
-                              },
-                              child: Container(
-                                padding: EdgeInsets.all(16.r),
-                                margin: EdgeInsets.only(bottom: 5.h),
-                                decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: AppColors.borderColor,
-                                        width: 1)),
-                                child: cubit.selectedSportsFilters.isEmpty
-                                    ? SvgPicture.asset(
-                                        AppIcons.activities,
-                                        width: 40.w,
-                                        height: 30.h,
-                                        fit: BoxFit.scaleDown,
-                                      )
-                                    : SvgPicture.network(
-                                        cubit
-                                            .selectedSportsFilters[cubit
-                                                    .selectedSportsFilters
-                                                    .length -
-                                                1]
-                                            .image,
-                                        width: 40.w,
-                                        height: 30.h,
-                                        fit: BoxFit.scaleDown,
-                                      ),
-                              ),
-                            );
-                            return IconButton.outlined(
-                              constraints: BoxConstraints(
-                                minHeight: 60.h,
-                                minWidth: 60.w,
-                                maxHeight: 60.h,
-                                maxWidth: 60.w,
-                              ),
-                              onPressed: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  builder: (context) => const BottomSheetWidget(
-                                      title: AppStrings.activities,
-                                      child: SportsFilterWidget()),
-                                );
-                              },
-                              icon: cubit.selectedSportsFilters.isEmpty
-                                  ? SvgPicture.asset(AppIcons.activities)
-                                  : SvgPicture.network(
-                                      cubit
-                                          .selectedSportsFilters[cubit
-                                                  .selectedSportsFilters
-                                                  .length -
-                                              1]
-                                          .image,
-                                      fit: BoxFit.fill,
-                                    ),
-                              style: IconButton.styleFrom(
-                                side: const BorderSide(
-                                  color: AppColors.greyBorderColor,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(16.r),
-                  child: BlocBuilder<SearchCubit, SearchState>(
-                    builder: (context, state) {
-                      var cubit = SearchCubit.get(context);
-                      var quickFilters = CachedVariables.token != null
-                          ? cubit.quickFilters
-                          : cubit.quickFiltersWithoutAuth;
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 40.h,
-                              child: ListView.builder(
-                                scrollDirection: Axis.horizontal,
-                                itemCount: quickFilters.length,
-                                itemBuilder: (context, index) {
-                                  var current = quickFilters[index];
-                                  bool isSelected = cubit.selectedQuickFilters
-                                      .contains(index);
-                                  return Padding(
-                                    padding: EdgeInsets.only(right: 4.w),
-                                    child: FilterChipWidget(
-                                      text: current,
-                                      isSelected: isSelected,
-                                      onTap: () {
-                                        cubit.changeSelectedQuickFilters(index);
-                                        cubit.getSearchData();
-                                      },
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                              onPressed: () {
-                                showModalBottomSheet(
-                                  isScrollControlled: true,
-                                  context: context,
-                                  builder: (context) => BottomSheetWidget(
-                                      title: AppStrings.filters,
-                                      child: FilterWidget()),
-                                );
-                              },
-                              icon: SvgPicture.asset(AppIcons.filter)),
-                        ],
-                      );
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: SegmentedTabs<ExploreMode>(
+                    values: {
+                      ExploreMode.courts: context.t('explore.courts'),
+                      ExploreMode.trainings: context.t('explore.trainings'),
                     },
+                    selected: explore.mode,
+                    onChanged: context.read<ExploreCubit>().changeMode,
                   ),
                 ),
-                Expanded(
-                  child: SearchListWidget(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _searchField(courts),
                 ),
+                const SizedBox(height: 12),
+                _SportChips(selected: explore.sportId, courtsOnly: courts),
+                Expanded(
+                    child: courts
+                        ? _Courts(onClear: _clear)
+                        : _Trainings(onClear: _clear)),
               ],
             ),
           );
         },
-      ),
-    );
-  }
+      );
+
+  Widget _searchField(bool courts) => TextField(
+        controller: _text,
+        onChanged: _search,
+        textInputAction: TextInputAction.search,
+        style: appFont(fontSize: 15, color: Palette.ink),
+        decoration: InputDecoration(
+          hintText: context
+              .t(courts ? 'explore.searchCourts' : 'explore.searchTrainings'),
+          hintStyle: appFont(fontSize: 14, color: Palette.inkSoft),
+          filled: true,
+          fillColor: Palette.paper,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          prefixIcon: const Icon(Symbols.search, color: Palette.inkSoft),
+          suffixIcon: courts
+              ? null
+              : BlocBuilder<SearchCubit, SearchState>(
+                  builder: (context, _) => IconButton(
+                    tooltip: context.t('explore.filters'),
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      builder: (_) => const BottomSheetWidget(
+                          title: AppStrings.filters, child: FilterWidget()),
+                    ),
+                    icon: Badge(
+                        isLabelVisible: SearchCubit.get(context).hasFilters,
+                        backgroundColor: Palette.leaf,
+                        child: const Icon(Symbols.tune, color: Palette.ink)),
+                  ),
+                ),
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Corner.control),
+              borderSide: BorderSide.none),
+          focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Corner.control),
+              borderSide: const BorderSide(color: Palette.ink, width: 1.5)),
+        ),
+      );
+}
+
+class _SportChips extends StatelessWidget {
+  const _SportChips({required this.selected, required this.courtsOnly});
+
+  final int? selected;
+  final bool courtsOnly;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<ChooseSportsCubit, ChooseSportsState>(
+        builder: (context, _) {
+          final all = ChooseSportsCubit.get(context).sportsModel?.data ??
+              const <SportData>[];
+          final sports = [
+            for (final sport in all)
+              if (sport.id == selected ||
+                  !courtsOnly ||
+                  SportVisual.of(id: sport.id, name: sport.name).hasCourts)
+                sport
+          ]..sort((a, b) =>
+              (b.id == selected ? 1 : 0) - (a.id == selected ? 1 : 0));
+          Widget chip(String label, int? id, IconData? icon) {
+            final active = id == selected;
+            return Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: Semantics(
+                selected: active,
+                button: true,
+                child: Material(
+                  color: active ? Palette.ink : Palette.paper,
+                  borderRadius: BorderRadius.circular(Corner.chip),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Corner.chip),
+                    onTap: () => context.read<ExploreCubit>().changeSport(id),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Row(
+                        children: [
+                          if (icon != null) ...[
+                            Icon(icon,
+                                size: 20,
+                                color: active ? Palette.lemon : Palette.ink),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(label,
+                              style: appFont(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: active ? Palette.paper : Palette.ink)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          return SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                chip(context.t('explore.allSports'), null, null),
+                for (final sport in sports)
+                  chip(sport.name ?? '', sport.id,
+                      SportVisual.of(id: sport.id, name: sport.name).icon),
+              ],
+            ),
+          );
+        },
+      );
+}
+
+class _Courts extends StatelessWidget {
+  const _Courts({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<CourtsCubit, CourtsState>(builder: (context, state) {
+        final cubit = context.read<CourtsCubit>();
+        if (state.status == LoadStatus.unavailable) {
+          return StatusView(
+              icon: Symbols.stadium,
+              title: context.t('explore.soonTitle'),
+              message: context.t('explore.soonText'),
+              actionLabel: context.t('home.trainingTitle'),
+              onAction: () => context
+                  .read<ExploreCubit>()
+                  .changeMode(ExploreMode.trainings));
+        }
+        final today = DateTime.now();
+        return Column(
+          children: [
+            const SizedBox(height: 12),
+            DayStrip(
+                today: today,
+                daysAhead: 30,
+                selected: state.date ?? today,
+                onSelected: (day) => cubit
+                    .chooseDate(DateUtils.isSameDay(day, today) ? null : day)),
+            Expanded(
+              child: switch (state.status) {
+                LoadStatus.loading => const LoadingList(itemHeight: 236),
+                LoadStatus.failed => StatusView.error(context, cubit.load),
+                _ when state.courts.isEmpty => StatusView(
+                    icon: Symbols.search_off,
+                    title: context.t('explore.noCourts'),
+                    message: context.t('explore.noCourtsText'),
+                    actionLabel: context.t('explore.clear'),
+                    onAction: onClear),
+                _ => _PagedList(
+                    onRefresh: cubit.load,
+                    onEnd: cubit.loadMore,
+                    loadingMore: state.loadingMore,
+                    items: [
+                      for (final court in state.courts)
+                        CourtCard(court, date: state.date)
+                    ],
+                  ),
+              },
+            ),
+          ],
+        );
+      });
+}
+
+class _Trainings extends StatelessWidget {
+  const _Trainings({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<SearchCubit, SearchState>(builder: (context, _) {
+        final cubit = SearchCubit.get(context);
+        if (cubit.currentSearchData.isEmpty) {
+          return switch (cubit.status) {
+            LoadStatus.loading => const LoadingList(itemHeight: 240),
+            LoadStatus.failed =>
+              StatusView.error(context, () => cubit.getSearchData()),
+            _ => StatusView(
+                icon: Symbols.search_off,
+                title: context.t('explore.noTrainings'),
+                message: context.t('explore.noTrainingsText'),
+                actionLabel: context.t('explore.clear'),
+                onAction: onClear),
+          };
+        }
+        return _PagedList(
+          onRefresh: cubit.getSearchData,
+          onEnd: () {
+            if (cubit.status == LoadStatus.ready &&
+                cubit.totalPages >= cubit.page) {
+              cubit.getSearchData(isPagination: true);
+            }
+          },
+          loadingMore: cubit.status == LoadStatus.loading,
+          items: [
+            for (final training in cubit.currentSearchData)
+              TrainingCardWidget(
+                  isVertical: true, isPast: false, trainingItem: training)
+          ],
+        );
+      });
+}
+
+class _PagedList extends StatelessWidget {
+  const _PagedList(
+      {required this.items,
+      required this.onRefresh,
+      required this.onEnd,
+      required this.loadingMore});
+
+  final List<Widget> items;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onEnd;
+  final bool loadingMore;
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+        onRefresh: onRefresh,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (scroll) {
+            if (scroll.metrics.axis == Axis.vertical &&
+                scroll.metrics.extentAfter < 300) {
+              onEnd();
+            }
+            return false;
+          },
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            itemCount: items.length + (loadingMore ? 1 : 0),
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            itemBuilder: (_, index) =>
+                index < items.length ? items[index] : const LoadingBlock(),
+          ),
+        ),
+      );
 }

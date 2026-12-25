@@ -1,19 +1,17 @@
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
+import 'package:bookit/core/design/sport_visuals.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
-import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
-import 'package:bookit/core/util/constants/app_icons/app_icons.dart';
-import 'package:bookit/core/util/models/local_models/details_data_model/details_data_model.dart';
-import 'package:bookit/core/util/widgets/circle_image_widget/circle_image_widget.dart';
-import 'package:bookit/core/util/widgets/row_contain_icon_and_text_widget/row_contain_icon_and_text_widget.dart';
-import 'package:bookit/core/util/widgets/shimmer_widget/shimmer_widget.dart';
-import 'package:bookit/core/util/widgets/text_widgets/custom_text_widget.dart';
+import 'package:bookit/features/home/view/widgets/academy_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
+import 'package:bookit/core/util/models/local_models/details_data_model/details_data_model.dart';
 import '../../models/local_models/place_coach_model/place_coach_model.dart';
-import '../text_widgets/title_text_widget/title_text_widget.dart';
 
+/// An academy (it has followers) or a coach (who has a rating) in a list.
 class PlacesWidget extends StatelessWidget {
   final PlaceCoachModel? data;
   final bool isVertical;
@@ -22,128 +20,61 @@ class PlacesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        if (data?.following != null) {
-          AppFunctions.namedNavigateTo(
-              context: context,
-              navigatedScreen: RouteConstants.academyProfile,
-              args:
-                  DetailsDataModel(id: data?.id ?? 0, name: data?.name ?? ""));
-        }
-        if (data?.rate != null) {
-          // TODO:navigate to coach profile screen
-
-          AppFunctions.namedNavigateTo(
-              context: context,
-              navigatedScreen: RouteConstants.coachProfile,
-              args:
-                  DetailsDataModel(id: data?.id ?? 0, name: data?.name ?? ""));
-        }
-      },
-      child: Container(
-        width: MediaQuery.of(context).size.width * 0.85,
-        padding: EdgeInsets.all(16.r),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16.r),
-          color: AppColors.surfaceContainer,
-        ),
+    final data = this.data;
+    if (data == null) return const LoadingBlock(height: 84);
+    final isAcademy = data.following != null;
+    final sports = data.department;
+    final followers = int.tryParse(data.following ?? '') ?? 0;
+    return SizedBox(
+      width:
+          isVertical ? double.infinity : MediaQuery.sizeOf(context).width * .85,
+      child: Surface(
+        padding: const EdgeInsets.all(12),
+        onTap: () => Navigator.pushNamed(
+            context,
+            isAcademy
+                ? RouteConstants.academyProfile
+                : RouteConstants.coachProfile,
+            arguments: DetailsDataModel(id: data.id, name: data.name)),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            AcademyLogo(
+                url: data.image,
+                sport: SportVisual.of(name: sports.split(',').first.trim())),
+            const SizedBox(width: 12),
             Expanded(
-              flex: 1,
-              child: data != null
-                  ? CircleImageWidget(
-                      image: data?.image ?? '',
-                      imageFit: data?.following == null ? BoxFit.cover : null,
-                    )
-                  : ShimmerWidget(
-                      width: 40.w,
-                      height: 40.h,
-                      containerShape: BoxShape.circle,
-                    ),
-            ),
-            SizedBox(
-              width: 16.w,
-            ),
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 4.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    data != null
-                        ? isVertical
-                            ? Row(
-                                children: [
-                                  Expanded(
-                                    child: TitleTextWidget.server(
-                                        text: data?.name ?? ''),
-                                  ),
-                                  if (data?.rate != null) ...[
-                                    SizedBox(
-                                      width: 8.w,
-                                    ),
-                                    SvgPicture.asset(
-                                      AppIcons.verify,
-                                      width: 16.w,
-                                    ),
-                                  ]
-                                ],
-                              )
-                            : Expanded(
-                                flex: 2,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: TitleTextWidget.server(
-                                          text: data?.name ?? ''),
-                                    ),
-                                    if (data?.rate != null) ...[
-                                      SizedBox(
-                                        width: 8.w,
-                                      ),
-                                      SvgPicture.asset(
-                                        AppIcons.verify,
-                                        width: 16.w,
-                                      ),
-                                    ]
-                                  ],
-                                ))
-                        : ShimmerWidget(width: 100.w, height: 20.w),
-                    data != null
-                        ? isVertical
-                            ? RowContainIconAndTextWidget(
-                                icon: data?.following != null
-                                    ? AppIcons.persons
-                                    : AppIcons.rate,
-                                text: data?.following ?? data?.rate ?? '')
-                            : Expanded(
-                                child: RowContainIconAndTextWidget(
-                                    icon: data?.following != null
-                                        ? AppIcons.persons
-                                        : AppIcons.rate,
-                                    text: data?.following ?? data?.rate ?? ''))
-                        : ShimmerWidget(width: 100.w, height: 20.w),
-                    SizedBox(
-                      height: 2.h,
-                    ),
-                    data != null
-                        ? CustomTextWidget.server(
-                            text: data?.department ?? '',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.greyColor,
-                          )
-                        : ShimmerWidget(width: 100.w, height: 20.w)
-                  ],
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(data.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: appFont(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Palette.ink)),
+                  if (sports.isNotEmpty)
+                    Text(sports,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: appFont(fontSize: 13, color: Palette.inkSoft)),
+                  if (isAcademy && followers > 0)
+                    Text(
+                        context
+                            .t('training.followers', {'count': '$followers'}),
+                        style: appFont(fontSize: 13, color: Palette.inkSoft)),
+                ],
               ),
-            )
+            ),
+            if (!isAcademy && (double.tryParse(data.rate ?? '') ?? 0) > 0) ...[
+              const Icon(Symbols.star, fill: 1, size: 18, color: Palette.leaf),
+              const SizedBox(width: 4),
+              Text(data.rate!,
+                  style: appFont(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Palette.ink)),
+            ],
           ],
         ),
       ),

@@ -1,1 +1,0 @@
-enum MySessionsCategories { upcoming, past }

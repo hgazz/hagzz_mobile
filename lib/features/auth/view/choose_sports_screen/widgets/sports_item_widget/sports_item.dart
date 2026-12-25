@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/sport_visuals.dart';
 import 'package:bookit/core/util/constants/app_icons/app_icons.dart';
 import 'package:bookit/core/util/widgets/text_widgets/custom_text_widget.dart';
 import 'package:bookit/features/auth/model/api_models/sports_model.dart';
@@ -6,7 +7,6 @@ import 'package:bookit/features/auth/view/choose_sports_screen/widgets/level_ite
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../../core/util/constants/app_colors/app_colors.dart';
 import '../../../../../../core/util/constants/app_strings/app_strings.dart';
@@ -44,14 +44,10 @@ class SportsItem extends StatelessWidget {
                   ? ListTile(
                       leading: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 15.w),
-                        child: CircleAvatar(
-                          radius: 12.r,
-                          backgroundColor: AppColors.transparent,
-                          child: SvgPicture.network(
-                            data.icon ?? "",
-                            fit: BoxFit.scaleDown,
-                          ),
-                        ),
+                        child: Icon(
+                            SportVisual.of(id: data.id, name: data.name).icon,
+                            size: 26,
+                            color: AppColors.black),
                       ),
                       contentPadding: EdgeInsets.zero,
                       title: Row(

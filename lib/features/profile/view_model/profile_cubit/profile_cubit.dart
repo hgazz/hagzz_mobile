@@ -28,6 +28,12 @@ class ProfileCubit extends Cubit<ProfileState> {
   }
 
   Future<void> sendLanguage({required isEnglish}) async {
+    if (CachedVariables.token == null) {
+      // Only accounts have a language on the server.
+      this.isEnglish = isEnglish;
+      emit(SendLanguageSuccessState(isEnglish: isEnglish));
+      return;
+    }
     await DioHelper.postData(
             url: EndPoints.language,
             data: {"lang": isEnglish ? "en" : "ar"},

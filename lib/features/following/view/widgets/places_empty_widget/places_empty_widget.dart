@@ -76,7 +76,7 @@ class PlacesEmptyWidget extends StatelessWidget {
                   ))
                 : CustomTextWidget(
                     text: AppStrings.thereIsNoAcademies,
-                    fontSize: 16.sp,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: AppColors.black,
                   );

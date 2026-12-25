@@ -45,7 +45,7 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                     children: [
                       CustomTextWidget(
                         text: AppStrings.paymentAndCollection,
-                        fontSize: 14.sp,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.black,
                       ),
@@ -54,7 +54,7 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                       ),
                       CustomTextWidget(
                         text: AppStrings.paymentAndCollectionParagraph,
-                        fontSize: 14.sp,
+                        fontSize: 14,
                         maxLine: 12,
                         fontWeight: FontWeight.w400,
                         color: AppColors.greyColor,
@@ -78,7 +78,7 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                     children: [
                       CustomTextWidget(
                         text: AppStrings.bookingCancellation,
-                        fontSize: 14.sp,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.black,
                       ),
@@ -87,7 +87,7 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                       ),
                       CustomTextWidget(
                         text: AppStrings.bookingCancellationParagraph,
-                        fontSize: 14.sp,
+                        fontSize: 14,
                         maxLine: 12,
                         fontWeight: FontWeight.w400,
                         color: AppColors.greyColor,
@@ -111,7 +111,7 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                     children: [
                       CustomTextWidget(
                         text: AppStrings.Refunds,
-                        fontSize: 14.sp,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.black,
                       ),
@@ -120,7 +120,7 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                       ),
                       CustomTextWidget(
                         text: AppStrings.RefundsParagraph,
-                        fontSize: 14.sp,
+                        fontSize: 14,
                         maxLine: 12,
                         fontWeight: FontWeight.w400,
                         color: AppColors.greyColor,
@@ -159,7 +159,7 @@ class TermsAndConditionsBottomSheetWidget extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 12.0.h),
                 child: CustomTextWidget(
                     text: AppStrings.goToPayment,
-                    fontSize: 16.sp,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: AppColors.black),
               ))

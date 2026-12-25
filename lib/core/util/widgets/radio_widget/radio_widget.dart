@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
 import 'package:bookit/core/util/widgets/text_widgets/hint_text_widget/hint_text_widget.dart';
 import 'package:flutter/material.dart';
@@ -26,12 +27,12 @@ class RadioWidget extends StatelessWidget {
         child: Container(
           height: 56.h,
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(48.r),
+              borderRadius: BorderRadius.circular(Corner.control),
               border: Border.all(
                   color: !isValidationError
                       ? isSelected
                           ? AppColors.black
-                          : AppColors.lightGreyColor
+                          : Palette.inkSoft
                       : AppColors.redColor)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -39,15 +40,14 @@ class RadioWidget extends StatelessWidget {
               Icon(
                 icon,
                 size: 24,
-                color: isSelected ? AppColors.black : AppColors.lightGreyColor,
+                color: isSelected ? AppColors.black : Palette.inkSoft,
               ),
               SizedBox(
                 width: 8.w,
               ),
               HintTextWidget(
                   text: text,
-                  color:
-                      isSelected ? AppColors.black : AppColors.lightGreyColor)
+                  color: isSelected ? AppColors.black : Palette.inkSoft)
             ],
           ),
         ),

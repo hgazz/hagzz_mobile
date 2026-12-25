@@ -1,5 +1,5 @@
+import 'package:bookit/core/design/components.dart';
 import 'package:animated_conditional_builder/animated_conditional_builder.dart';
-import 'package:bookit/core/util/widgets/circle_image_widget/circle_image_widget.dart';
 import 'package:bookit/core/util/widgets/following_and_notifications_bottom_widget/model/type_data.dart';
 import 'package:bookit/core/util/widgets/following_and_notifications_bottom_widget/view/following_and_notifications_bottom_widget.dart';
 import 'package:bookit/core/util/widgets/shimmer_widget/shimmer_widget.dart';
@@ -11,9 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/util/constants/app_images/app_images.dart';
 import '../../../../../core/util/constants/app_strings/app_strings.dart';
-import '../../../../../core/util/widgets/container_with_circle_shape_with_white_background_color_widget/container_with_circle_shape_with_white_background_color_widget.dart';
 
 class CoachDataWidget extends StatelessWidget {
   const CoachDataWidget({super.key});
@@ -31,14 +29,7 @@ class CoachDataWidget extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        data?.image != ""
-                            ? CircleImageWidget(
-                                image: data?.image ?? '',
-                                imageFit: BoxFit.contain,
-                              )
-                            : ContainerWithCircleShapeWithWhiteBackgroundColorWidget(
-                                image: AppImages.defaultCoachImage,
-                                isDetails: true),
+                        PersonAvatar(data?.image, radius: 34),
                         SizedBox(
                           width: 15.w,
                         ),
@@ -72,7 +63,7 @@ class CoachDataWidget extends StatelessWidget {
                     SizedBox(
                       height: 5.h,
                     ),
-                    data?.license != ""
+                    (data?.license ?? '').isNotEmpty
                         ? Row(
                             children: [
                               const Icon(
@@ -88,7 +79,10 @@ class CoachDataWidget extends StatelessWidget {
                                 width: 4.w,
                               ),
                               TextWithFontSize12AndW500WeightGreyColorWidget
-                                  .server(text: "(${data?.licenseType ?? ''})"),
+                                  .server(
+                                      text: (data?.licenseType ?? '').isEmpty
+                                          ? ''
+                                          : '(${data!.licenseType})'),
                             ],
                           )
                         : const SizedBox.shrink(),

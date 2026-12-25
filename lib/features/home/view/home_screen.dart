@@ -1,272 +1,333 @@
-import 'widgets/mobile_catalog/mobile_catalog_screen.dart';
+import 'package:bookit/features/auth/model/api_models/sports_model.dart';
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
+import 'package:bookit/core/design/sport_visuals.dart';
+import 'package:bookit/core/helper/cach/cach_helper.dart';
+import 'package:bookit/core/helper/cach/cached_keys.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
-import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
-import 'package:bookit/core/util/constants/app_icons/app_icons.dart';
-import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
-import 'package:bookit/core/util/widgets/loading_widget/loading_widget.dart';
-import 'package:bookit/core/util/widgets/rounded_container_widget/rounded_container_widget.dart';
-import 'package:bookit/features/home/view/widgets/nears_me_widget/near_me_widget.dart';
+import 'package:bookit/core/util/widgets/training_card_widget/training_card_widget.dart';
+import 'package:bookit/features/bottom_nav_bar/view_model/bottom_nav_bar_cubit.dart';
+import 'package:bookit/features/edit_profile/view_model/edit_profile_cubit.dart';
+import 'package:bookit/features/home/model/home_response_model/home_response_model.dart';
+import 'package:bookit/features/home/view/widgets/academy_card.dart';
+import 'package:bookit/features/home/view/widgets/mobile_catalog/mobile_catalog_screen.dart';
+import 'package:bookit/features/home/view/widgets/mode_tiles.dart';
 import 'package:bookit/features/home/view/widgets/slider_widget/slider_widget.dart';
-import 'package:bookit/features/home/view/widgets/sports_widget/sports_widget.dart';
-import 'package:bookit/features/home/view/widgets/suggest_widget/suggest_widget.dart';
 import 'package:bookit/features/home/view_model/home_cubit.dart';
 import 'package:bookit/features/notifications/view_model/notification_cubit.dart';
+import 'package:bookit/features/search/view_model/explore_cubit.dart';
+import 'package:bookit/features/venues/view/widgets/court_card.dart';
+import 'package:bookit/features/venues/view_model/courts_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:in_app_update/in_app_update.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:toastification/toastification.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
-import '../../../core/helper/cach/cach_helper.dart';
-import '../../../core/helper/cach/cached_keys.dart';
-import '../../../core/util/constants/app_alert/app_alert.dart';
-import '../../../core/util/widgets/app_bar_widget/app_bar_widget.dart';
-import '../../edit_profile/view_model/edit_profile_cubit.dart';
-
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+      create: (_) => CourtsCubit()..load(), child: const _HomeView());
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  AppUpdateInfo? _updateInfo;
-
-  bool? hasDuration;
+class _HomeView extends StatefulWidget {
+  const _HomeView();
 
   @override
+  State<_HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<_HomeView> {
+  @override
   void initState() {
-    InternetConnection().onStatusChange.listen((InternetStatus status) {
-      AppFunctions.logPrint(message: "Statussss: $status");
-      switch (status) {
-        case InternetStatus.connected:
-          toastification.dismissAll();
-          break;
-        case InternetStatus.disconnected:
-          AppAlert.error(
-            message: AppFunctions.translateText(
-                text: AppStrings.lostConnectionMessage, context: context),
-            context: context,
-            hasDuration: false,
-          );
-          break;
-      }
-    });
+    super.initState();
     if (CachedVariables.token != null) {
       EditProfileCubit.get(context).getUserData();
     }
-
     HomeCubit.get(context).getHomeData(context: context);
-    checkForUpdate();
-    super.initState();
   }
 
-  Future<void> checkForUpdate() async {
-    InAppUpdate.checkForUpdate().then((info) {
-      AppFunctions.logPrint(message: "Info: ${info}");
+  Future<void> _refresh() => Future.wait([
+        HomeCubit.get(context).getHomeData(context: context),
+        context.read<CourtsCubit>().load(),
+      ]);
 
-      setState(() {
-        _updateInfo = info;
-      });
-    }).catchError((e) {
-      AppFunctions.logPrint(message: "Errorrr: ${e.toString()}");
-    });
+  void _explore(ExploreMode mode, {int? sportId}) {
+    context.read<ExploreCubit>().show(mode, sportId: sportId);
+    BottomNavBarCubit.get(context).changeIndex(BottomNavBarCubit.explore);
+  }
+
+  void _openSport(SportData sport) {
+    final visual = SportVisual.of(id: sport.id, name: sport.name);
+    final courts = context.read<CourtsCubit>().state;
+    _explore(
+        visual.hasCourts && courts.status == LoadStatus.ready
+            ? ExploreMode.courts
+            : ExploreMode.trainings,
+        sportId: sport.id);
+  }
+
+  /// The account remembers its language; follow it on a new phone.
+  Future<void> _followAccountLanguage() async {
+    final language =
+        EditProfileCubit.get(context).userModel?.data?.profile?.language;
+    if (language == null || language == CachedVariables.lang) return;
+    CachedVariables.lang = language;
+    context.setLocale(Locale(language, ''));
+    await CacheHelper.setData(key: CachedKeys.lang, value: language);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(
-        hasLeading: false,
-        titleWidget: BlocConsumer<EditProfileCubit, EditProfileState>(
-          listener: (context, state) async {
-            var cubit = EditProfileCubit.get(context);
-
-            if (state is GetUserProfileDataSuccessState) {
-              if (cubit.userModel?.data?.profile?.language !=
-                  CachedVariables.lang) {
-                final localization = EasyLocalization.of(context);
-                if (localization != null) {
-                  context.setLocale(Locale(
-                      cubit.userModel?.data?.profile?.language ?? 'en', ""));
-                  await CacheHelper.setData(
-                      key: CachedKeys.lang,
-                      value: cubit.userModel?.data?.profile?.language ?? 'en');
-                  CachedVariables.lang =
-                      await CacheHelper.getData(key: CachedKeys.lang);
-                }
-              }
-            }
-          },
-          builder: (context, state) {
-            var cubit = EditProfileCubit.get(context);
-            return Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Text(
-                "${AppFunctions.translateText(text: AppStrings.hello, context: context)}${CachedVariables.token != null ? ',' : "!"} ${(cubit.userModel?.data?.profile?.name?.split(" ")[0]) ?? ''}",
-                style: GoogleFonts.inter(
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
-                ),
-              ),
-            );
-          },
-        ),
-        actions: [
-          // RoundedContainerWidget(
-          //   image: AppIcons.trophy,
-          //   onTap: () {},
-          // ),
-
-          CachedVariables.token != null
-              ? BlocProvider(
-                  create: (context) => NotificationCubit()..getNotifications(),
-                  child: BlocBuilder<NotificationCubit, NotificationState>(
-                    builder: (context, state) {
-                      var cubit = NotificationCubit.get(context);
-                      return RoundedContainerWidget(
-                        image: AppIcons.notification,
-                        onTap: () {
-                          if (CachedVariables.token != null) {
-                            AppFunctions.namedNavigateTo(
-                                context: context,
-                                navigatedScreen: RouteConstants.notification);
-                          } else {
-                            AppAlert.success(
-                                message: AppFunctions.translateText(
-                                    text: AppStrings.youMustLogin,
-                                    context: context),
-                                context: context);
-                            AppFunctions.namedNavigateTo(
-                                context: context,
-                                navigatedScreen: RouteConstants.enterPhone);
-                          }
-                        },
-                        hasNotify: cubit.notificationsModel?.data
-                                    ?.newNotifications?.isNotEmpty ??
-                                false
-                            ? true
-                            : false,
-                      );
-                    },
-                  ),
-                )
-              : RoundedContainerWidget(
-                  image: AppIcons.notification,
-                  onTap: () {
-                    if (CachedVariables.token != null) {
-                      AppFunctions.namedNavigateTo(
-                          context: context,
-                          navigatedScreen: RouteConstants.notification);
-                    } else {
-                      AppAlert.success(
-                          message: AppFunctions.translateText(
-                              text: AppStrings.youMustLogin, context: context),
-                          context: context);
-                      AppFunctions.namedNavigateTo(
-                          context: context,
-                          navigatedScreen: RouteConstants.enterPhone);
-                    }
-                  },
-                  hasNotify: false,
-                ),
-          RoundedContainerWidget(
-            image: AppIcons.help,
-            onTap: () {
-              AppFunctions.namedNavigateTo(
-                  context: context,
-                  navigatedScreen: RouteConstants.helpAndSupport);
-            },
-          ),
-        ],
-      ),
-      body: BlocConsumer<HomeCubit, HomeState>(
-        listener: (context, state) {
-          if (state is HomeErrorState) {
-            if (state.error.contains("[connection error]")) {
-              toastification.dismissAll();
-              AppAlert.error(
-                  message: AppFunctions.translateText(
-                      text: AppStrings.lostConnectionMessage, context: context),
-                  context: context,
-                  hasDuration: false);
-            }
-          }
-        },
-        builder: (context, state) {
-          var cubit = HomeCubit.get(context);
-          if (state is HomeErrorState) {
-            final isArabic = CachedVariables.lang == 'ar';
-            return Center(
-              child: Padding(
-                padding: EdgeInsets.all(24.w),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: BlocBuilder<HomeCubit, HomeState>(
+              buildWhen: (_, state) =>
+                  state is HomeLoadingState ||
+                  state is HomeSuccessState ||
+                  state is HomeErrorState,
+              builder: (context, state) {
+                final cubit = HomeCubit.get(context);
+                final data =
+                    state is HomeSuccessState ? cubit.homeData.data : null;
+                return ListView(
+                  padding: const EdgeInsets.only(bottom: 32),
                   children: [
+                    _greeting(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: ModeTiles(
+                          onCourts: () => _explore(ExploreMode.courts),
+                          onTrainings: () => _explore(ExploreMode.trainings)),
+                    ),
+                    const SizedBox(height: 20),
+                    _courts(),
+                    if (state is HomeErrorState)
+                      StatusView.error(context, _refresh)
+                    else if (data == null)
+                      const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: LoadingBlock(height: 200))
+                    else
+                      ..._sections(data),
                     const MobileCatalogEntry(),
-                    SizedBox(height: 16.h),
-                    Icon(Icons.cloud_off_outlined, size: 48.w),
-                    SizedBox(height: 12.h),
-                    Text(
-                      isArabic
-                          ? 'تعذر تحميل البيانات. تحقق من الاتصال وحاول مرة أخرى.'
-                          : 'Unable to load data. Check your connection and try again.',
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 16.h),
-                    FilledButton.icon(
-                      onPressed: () => cubit.getHomeData(context: context),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(isArabic ? 'إعادة المحاولة' : 'Try again'),
-                    ),
                   ],
-                ),
-              ),
-            );
-          }
-          if (state is! HomeSuccessState) {
-            return Column(children: [
-              const MobileCatalogEntry(),
-              Expanded(child: LoadingWidget()),
-            ]);
-          }
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  width: double.infinity,
-                  height: 1,
-                  color: AppColors.greyBorderColor,
-                ),
-                SizedBox(
-                  height: 16.h,
-                ),
-                const SliderWidget(),
-                const SizedBox(height: 16),
-                const MobileCatalogEntry(),
-                SizedBox(
-                  height: 16.h,
-                ),
-                const SportsWidget(),
-                SizedBox(
-                  height: 16.h,
-                ),
-                const SuggestWidget(),
-                SizedBox(
-                  height: 16.h,
-                ),
-                const NearsMeWidget(),
-              ],
+                );
+              },
             ),
+          ),
+        ),
+      );
+
+  Widget _greeting() => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: BlocConsumer<EditProfileCubit, EditProfileState>(
+                listenWhen: (_, state) =>
+                    state is GetUserProfileDataSuccessState,
+                listener: (_, __) => _followAccountLanguage(),
+                builder: (context, _) {
+                  final name = CachedVariables.token == null
+                      ? ''
+                      : (EditProfileCubit.get(context)
+                                  .userModel
+                                  ?.data
+                                  ?.profile
+                                  ?.name ??
+                              '')
+                          .trim()
+                          .split(' ')
+                          .first;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          name.isEmpty
+                              ? context.t('home.greetingGuest')
+                              : context.t('home.greeting', {'name': name}),
+                          style: appFont(fontSize: 14, color: Palette.inkSoft)),
+                      Text(context.t('home.question'),
+                          style: appFont(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w700,
+                              color: Palette.ink)),
+                    ],
+                  );
+                },
+              ),
+            ),
+            const _Bell(),
+          ],
+        ),
+      );
+
+  Widget _courts() => BlocBuilder<CourtsCubit, CourtsState>(
+        builder: (context, state) {
+          if (state.status == LoadStatus.loading) {
+            return const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 20),
+                child: LoadingBlock(height: 220));
+          }
+          final free = state.courts
+              .where((court) => court.nextSlots.isNotEmpty)
+              .take(8)
+              .toList();
+          if (state.status != LoadStatus.ready || free.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return _rail(
+            context.t('home.courtsToday'),
+            () => _explore(ExploreMode.courts),
+            [
+              for (final court in free)
+                SizedBox(width: _cardWidth(context), child: CourtCard(court))
+            ],
           );
         },
+      );
+
+  double _cardWidth(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width * .84).clamp(0.0, 360.0);
+
+  List<Widget> _sections(Data data) {
+    final sports = [
+      for (final sport in data.sportsRelatedUserAuthenticated ?? <SportData>[])
+        if (sport.name != null) sport
+    ];
+    final trainings = data.training ?? const [];
+    final academies = data.academies ?? const [];
+    final banners = data.banners ?? const [];
+    return [
+      if (sports.isNotEmpty)
+        _rail(context.t('home.sports'), null, [
+          for (final sport in sports)
+            _SportButton(sport, onTap: () => _openSport(sport))
+        ]),
+      if (banners.isNotEmpty) ...[
+        SliderWidget(banners),
+        const SizedBox(height: 20),
+      ],
+      if (trainings.isNotEmpty)
+        _rail(
+          context.t('home.trainings'),
+          () => _explore(ExploreMode.trainings),
+          [
+            for (var i = 0; i < trainings.length && i < 8; i++)
+              TrainingCardWidget(
+                  isVertical: false,
+                  isPast: false,
+                  trainingItem: trainings[i],
+                  index: i)
+          ],
+        )
+      else ...[
+        SectionHeader(context.t('home.trainings')),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+          child: Text(context.t('home.noTrainings'),
+              style: appFont(fontSize: 14, color: Palette.inkSoft)),
+        ),
+      ],
+      if (academies.isNotEmpty)
+        _rail(
+          context.t('home.academies'),
+          () => Navigator.pushNamed(context, RouteConstants.allAcademies),
+          [for (final academy in academies) AcademyCard(academy)],
+        ),
+    ];
+  }
+
+  Widget _rail(String title, VoidCallback? onSeeAll, List<Widget> items) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionHeader(title, onSeeAll: onSeeAll),
+            const SizedBox(height: 4),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    items[i],
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _SportButton extends StatelessWidget {
+  const _SportButton(this.sport, {required this.onTap});
+
+  final SportData sport;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.control),
+        child: SizedBox(
+          width: 76,
+          child: Column(
+            children: [
+              SportBadge(SportVisual.of(id: sport.id, name: sport.name),
+                  size: 58),
+              const SizedBox(height: 6),
+              Text(sport.name ?? '',
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      appFont(fontSize: 12, height: 1.3, color: Palette.ink)),
+            ],
+          ),
+        ),
+      );
+}
+
+class _Bell extends StatelessWidget {
+  const _Bell();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button({required bool unread}) => IconButton(
+          tooltip: context.t('home.notifications'),
+          onPressed: () => Navigator.pushNamed(
+              context,
+              CachedVariables.token == null
+                  ? RouteConstants.enterPhone
+                  : RouteConstants.notification),
+          icon: Badge(
+              isLabelVisible: unread,
+              backgroundColor: Palette.danger,
+              child: const Icon(Symbols.notifications, size: 26)),
+        );
+    if (CachedVariables.token == null) return button(unread: false);
+    return BlocProvider(
+      create: (_) => NotificationCubit()..getNotifications(),
+      child: BlocBuilder<NotificationCubit, NotificationState>(
+        builder: (context, _) => button(
+            unread: NotificationCubit.get(context)
+                    .notificationsModel
+                    ?.data
+                    ?.newNotifications
+                    ?.isNotEmpty ??
+                false),
       ),
     );
   }

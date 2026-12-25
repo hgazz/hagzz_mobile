@@ -79,7 +79,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
             padding: EdgeInsets.symmetric(vertical: 12.0.h),
             child: CustomTextWidget(
               text: AppStrings.backToTraining,
-              fontSize: 16.sp,
+              fontSize: 16,
               fontWeight: FontWeight.w500,
               color: AppColors.black,
             ),

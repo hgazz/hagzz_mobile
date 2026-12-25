@@ -25,48 +25,13 @@ class SessionCubit extends Cubit<SessionState> {
 
   static SessionCubit get(context) => BlocProvider.of(context);
 
-  final ScrollController classIndicatorScrollController = ScrollController();
-
-  SessionDetailsCategories sessionDetailsCategories =
-      SessionDetailsCategories.details;
-
-  var pageController = PageController();
-
-  int selectedClassIndex = 1;
-
-  void changeSelectedClassIndex({required int i}) {
-    selectedClassIndex = i;
-    classIndicatorScrollController.animateTo(
-      (i - 1) * 42 + (i - 1) * 8,
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeInOut,
-    );
-    emit(ChangeSelectedClassIndexSuccessState(index: selectedClassIndex));
-  }
-
-  void changeDetailsCategory({required SessionDetailsCategories category}) {
-    if (category == SessionDetailsCategories.details) {
-      pageController.animateToPage(0,
-          duration: Duration(microseconds: 1), curve: Curves.bounceInOut);
-    } else if (category == SessionDetailsCategories.classes) {
-      pageController.animateToPage(1,
-          duration: Duration(microseconds: 1), curve: Curves.bounceInOut);
-    } else {
-      pageController.animateToPage(2,
-          duration: Duration(microseconds: 1), curve: Curves.bounceInOut);
-    }
-    sessionDetailsCategories = category;
-    emit(ChangeSessionDetailsCategorySuccessState(
-        category: sessionDetailsCategories));
-  }
-
   // integration with the backend
   TrainingDetailsResponseModel? trainingDetailsResponseModel;
 
   bool? isFav;
   List<String> outcomes = [];
 
-  Future<void> getTrainingDetailsById({required int id, int? classId}) async {
+  Future<void> getTrainingDetailsById({required int id}) async {
     trainingDetailsResponseModel = null;
     isFav = null;
     emit(GetTrainingDetailsByIdLoadingState());
@@ -80,13 +45,6 @@ class SessionCubit extends Cubit<SessionState> {
         isFav = trainingDetailsResponseModel?.data?.training?.isFav ?? false;
         AppFunctions.logPrint(
             message: "Joinssss: ${trainingDetailsResponseModel?.data?.joins}");
-        if (classId != null) {
-          changeDetailsCategory(category: SessionDetailsCategories.classes);
-          int index = trainingDetailsResponseModel?.data?.training?.classes
-                  ?.indexWhere((e) => e.id == classId) ??
-              1;
-          changeSelectedClassIndex(i: index != -1 ? index + 1 : 2);
-        }
         emit(GetTrainingDetailsByIdSuccessState());
       } else {
         DefaultResponseModel model = DefaultResponseModel.fromJson(value.data);
@@ -113,7 +71,7 @@ class SessionCubit extends Cubit<SessionState> {
       cancelToken: cancelToken,
       data: {
         'training_id': training.id,
-        'price': training.price,
+        'price': training.finalPrice,
         'invoice_id': invoiceId,
         'payment_status': 'Paid',
         'payment_order_id': orderId,
@@ -136,7 +94,7 @@ class SessionCubit extends Cubit<SessionState> {
         cancelToken.cancel();
       }
       if (!isClosed) {
-        emit(JoinTrainingSessionErrorState(error));
+        emit(JoinTrainingSessionErrorState(error.toString()));
       }
     });
     return isJoined;

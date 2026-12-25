@@ -1,12 +1,14 @@
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
+import 'package:bookit/core/design/sport_visuals.dart';
+import 'package:bookit/core/util/widgets/training_card_widget/training_card_widget.dart';
 import 'package:bookit/features/session/model/training_details_response_model.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
-import '../../../../../core/util/constants/app_colors/app_colors.dart';
-import '../../../../../core/util/constants/app_functions/app_functions.dart';
-import '../../../../../core/util/constants/app_strings/app_strings.dart';
-import '../../../../../core/util/widgets/text_widgets/custom_text_widget.dart';
-
+/// What the player is about to pay for.
 class SessionCheckoutSummaryWidget extends StatelessWidget {
   final Training training;
 
@@ -14,85 +16,66 @@ class SessionCheckoutSummaryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CustomTextWidget(
-            text: AppStrings.bookingSummary,
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: AppColors.black),
-        SizedBox(
-          height: 8.h,
-        ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16.r),
-          child: ExpansionTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            collapsedBackgroundColor: AppColors.surfaceContainer,
-            backgroundColor: AppColors.surfaceContainer,
-            iconColor: AppColors.black,
-            title: CustomTextWidget.server(
-              text: training?.name ?? '',
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w400,
-              color: AppColors.black,
-              isServer: true,
-            ),
-            subtitle: CustomTextWidget.server(
-              text: (training?.classes?.length ?? 0) > 0
-                  ? '${training?.classes?.length} ${AppFunctions.translateText(text: AppStrings.classes, context: context)}'
-                  : '${training?.classes?.length} ${AppFunctions.translateText(text: AppStrings.classes, context: context)}',
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w400,
-              color: AppColors.black,
-            ),
-            children: List.generate(
-              training?.classes?.length ?? 0,
-              (index) => Padding(
-                padding: EdgeInsets.all(16.w),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final formats = Formats(context);
+    final hours = [
+      formats.clock(training.startTime),
+      formats.clock(training.endTime)
+    ].whereType<String>().join(' – ');
+    final address = (training.address?.address ?? '').trim();
+    return Surface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SportBadge(SportVisual.of(
+                  id: training.sport?.id ?? training.sportId,
+                  name: training.sport?.name)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: CustomTextWidget.server(
-                        text: AppFunctions
-                            .formatDateTimeFromStringForSessionDetails(
-                                date: training.classes?[index].date ?? ''),
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.greyColor,
-                        isServer: true,
-                        maxLine: 3,
-                      ),
-                    ),
-                    Expanded(
-                      child: CustomTextWidget.server(
-                        text: (training.classes![index].startTime != null
-                                ? AppFunctions.convertTimeFormat(
-                                    training.classes?[index].startTime ?? '')
-                                : '') +
-                            ' - ' +
-                            (training.classes![index].endTime != null
-                                ? AppFunctions.convertTimeFormat(
-                                    training.classes?[index].endTime ?? '')
-                                : ''),
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.greyColor,
-                        isServer: true,
-                        maxLine: 2,
-                      ),
-                    ),
+                    Text(training.name ?? '',
+                        style: appFont(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: Palette.ink)),
+                    Text(training.academy?.commercialName ?? '',
+                        style: appFont(fontSize: 13, color: Palette.inkSoft)),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 16),
+          if (training.classDays.isNotEmpty) ...[
+            WeekStrip(training.classDays),
+            const SizedBox(height: 10),
+          ],
+          if (hours.isNotEmpty) IconLine(Symbols.schedule, hours),
+          if (address.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            IconLine(Symbols.location_on, address, maxLines: 2),
+          ],
+          if ((training.classesCount ?? 0) > 0) ...[
+            const SizedBox(height: 4),
+            IconLine(
+                Symbols.event_repeat,
+                context.t(
+                    'training.classes', {'count': '${training.classesCount}'})),
+          ],
+          const Divider(height: 28),
+          Row(
+            children: [
+              Expanded(
+                  child: Text(context.t('court.total'),
+                      style: appFont(fontSize: 15, color: Palette.inkSoft))),
+              TrainingPrice(training.price, training.finalPrice, size: 20),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

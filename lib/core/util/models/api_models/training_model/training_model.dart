@@ -1,3 +1,5 @@
+import 'package:bookit/core/design/components.dart';
+
 class TrainingModel {
   int? id;
   String? name;
@@ -17,6 +19,16 @@ class TrainingModel {
   Academy? academy;
   String? address;
   String? sportIcon;
+  int? sportId;
+  String? sportName;
+  String? startTime;
+  String? endTime;
+
+  /// Weekdays with a class; Monday is 1.
+  Set<int> classDays = const {};
+
+  /// Price to pay: [discount] is already the reduced price.
+  num get finalPrice => (discount ?? 0) > 0 ? discount! : price ?? 0;
 
   TrainingModel(
       {this.id,
@@ -53,6 +65,11 @@ class TrainingModel {
     active = json['active'];
     classesCount = json['classes_count'];
     joinsCount = json['joins_count'];
+    sportId = json['sport_id'] ?? json['sport']?['id'];
+    sportName = json['sport']?['name'];
+    startTime = json['start_time'];
+    endTime = json['end_time'];
+    classDays = WeekStrip.parse(json['classes_days']);
     sportIcon = json['sport'] != null ? json['sport']["icon"] : null;
     academy =
         json['academy'] != null ? new Academy.fromJson(json['academy']) : null;

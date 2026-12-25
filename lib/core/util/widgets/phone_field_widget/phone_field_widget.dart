@@ -34,6 +34,7 @@ class _PhoneFieldWidgetState extends State<PhoneFieldWidget> {
         controller: widget.controller,
         hintText: AppStrings.enterYourPhoneNumber,
         keyInputType: TextInputType.phone,
+        prefixMaxWidth: 150,
         prefix: InkWell(
           onTap: () {
             AppFunctions.showBottomSheet(
@@ -55,8 +56,7 @@ class _PhoneFieldWidgetState extends State<PhoneFieldWidget> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(selectedCountry.flag,
-                    style: TextStyle(fontSize: 24.sp)),
+                Text(selectedCountry.flag, style: TextStyle(fontSize: 24.sp)),
                 SizedBox(width: 6.w),
                 Directionality(
                   textDirection: TextDirection.ltr,

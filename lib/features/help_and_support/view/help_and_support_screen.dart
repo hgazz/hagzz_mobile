@@ -8,7 +8,7 @@ import 'package:bookit/features/profile/view/widgets/header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 class HelpAndSupportScreen extends StatelessWidget {
   const HelpAndSupportScreen({super.key});
@@ -45,7 +45,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                             children: [
                               CustomTextWidget(
                                   text: AppStrings.contactUs,
-                                  fontSize: 22.sp,
+                                  fontSize: 22,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.black),
                               SizedBox(
@@ -58,7 +58,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: AppFunctions.translateText(
                                               text: AppStrings.contactInfo,
                                               context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -66,7 +66,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                       TextSpan(
                                           text: AppFunctions.translateText(
                                               text: ": ", context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -75,7 +75,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: cubit.helpAndSupportModel?.data
                                                   ?.email?.value ??
                                               '',
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 18.sp,
                                             fontWeight: FontWeight.w400,
                                             color: AppColors.blue,
@@ -92,7 +92,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: AppFunctions.translateText(
                                               text: AppStrings.phoneNumber,
                                               context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -100,7 +100,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                       TextSpan(
                                           text: AppFunctions.translateText(
                                               text: ": ", context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -109,7 +109,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: cubit.helpAndSupportModel?.data
                                                   ?.whatsapp?.value ??
                                               '',
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 18.sp,
                                             fontWeight: FontWeight.w400,
                                             color: AppColors.blue,
@@ -127,7 +127,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: AppFunctions.translateText(
                                               text: AppStrings.egyptAddress,
                                               context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -135,7 +135,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                       TextSpan(
                                           text: AppFunctions.translateText(
                                               text: ": ", context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -144,7 +144,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: cubit.helpAndSupportModel?.data
                                                   ?.egyptAddress?.value ??
                                               '',
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 18.sp,
                                             fontWeight: FontWeight.w400,
                                             color: AppColors.blue,
@@ -162,7 +162,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: AppFunctions.translateText(
                                               text: AppStrings.qatarAddress,
                                               context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -170,7 +170,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                       TextSpan(
                                           text: AppFunctions.translateText(
                                               text: ": ", context: context),
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.black,
@@ -179,7 +179,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                           text: cubit.helpAndSupportModel?.data
                                                   ?.qatarAddress?.value ??
                                               '',
-                                          style: GoogleFonts.inter(
+                                          style: appFont(
                                             fontSize: 18.sp,
                                             fontWeight: FontWeight.w400,
                                             color: AppColors.blue,
@@ -188,7 +188,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                                   : SizedBox.shrink(),
                               // CustomTextWidget(
                               //     text: AppStrings.writeYourInquiry,
-                              //     fontSize: 14.sp,
+                              //     fontSize: 14,
                               //     fontWeight: FontWeight.w400,
                               //     color: AppColors.textGreyColor),
                               // SizedBox(

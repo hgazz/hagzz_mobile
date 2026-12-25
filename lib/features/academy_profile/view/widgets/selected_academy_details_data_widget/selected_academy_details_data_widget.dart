@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/core/util/widgets/shimmer_widget/shimmer_widget.dart';
 import 'package:bookit/features/academy_profile/view_model/academy_profile_cubit.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ class SelectedAcademyDetailsDataWidget extends StatelessWidget {
         return Container(
           width: double.infinity,
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(25.r),
+              borderRadius: BorderRadius.circular(Corner.control),
               color: AppColors.surfaceContainer),
           child: Row(
             children: [

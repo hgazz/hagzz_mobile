@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geideapay/widgets/count_down_timer/circular_countdown_timer.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../../../../core/util/constants/app_alert/app_alert.dart';
 import '../../../../../../core/util/constants/app_colors/app_colors.dart';
@@ -18,7 +18,10 @@ class ResendCodeWidget extends StatefulWidget {
   final bool isWhatsapp;
 
   const ResendCodeWidget(
-      {super.key, required this.phone, required this.countryCode, required this.isWhatsapp});
+      {super.key,
+      required this.phone,
+      required this.countryCode,
+      required this.isWhatsapp});
 
   @override
   State<ResendCodeWidget> createState() => _ResendCodeWidgetState();
@@ -69,7 +72,7 @@ class _ResendCodeWidgetState extends State<ResendCodeWidget> {
                       duration: 120,
                       textFormat: CountdownTextFormat.MM_SS,
                       controller: CountDownController(),
-                      textStyle: GoogleFonts.inter(
+                      textStyle: appFont(
                         color: Colors.black,
                         fontWeight: FontWeight.w700,
                         fontSize: 15.sp,
@@ -111,7 +114,7 @@ class _ResendCodeWidgetState extends State<ResendCodeWidget> {
                   //     }
                   //     return Text(
                   //       "$minute:$second",
-                  //       style: GoogleFonts.inter(
+                  //       style: appFont(
                   //         color: Colors.black,
                   //         fontWeight: FontWeight.w700,
                   //         fontSize: 15.sp,

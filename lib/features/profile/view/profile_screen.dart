@@ -1,230 +1,94 @@
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/core/design/app_type.dart';
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/helper/router/rout_constants.dart';
-import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
-import 'package:bookit/core/util/constants/app_icons/app_icons.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
-import 'package:bookit/core/util/widgets/text_widgets/custom_text_widget.dart';
-import 'package:bookit/features/auth/view_model/auth_cubit/auth_cubit.dart';
 import 'package:bookit/features/profile/view/widgets/delete_account/delete_account.dart';
+import 'package:bookit/features/profile/view/widgets/language_widget/language_widget.dart';
 import 'package:bookit/features/profile/view/widgets/logout_widget/logout_widget.dart';
+import 'package:bookit/features/profile/view/widgets/profile_menu_item_widget.dart';
 import 'package:bookit/features/profile/view/widgets/user_data_widget/user_data_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../core/util/widgets/not_auth_widget/not_auth_widget.dart';
-import 'widgets/profile_card_widget.dart';
-import 'widgets/profile_menu_item_widget.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final signedIn = CachedVariables.token != null;
+    ProfileMenuItemWidget item(String title, IconData icon, String route) =>
+        ProfileMenuItemWidget(
+            title: title,
+            icon: icon,
+            onTap: () => Navigator.pushNamed(context, route));
     return Scaffold(
-      backgroundColor: AppColors.whiteBackground,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: CachedVariables.token == null &&
-                  AuthCubit.get(context).token == null
-              ? NotAuthWidget()
-              : Column(
-                  children: [
-                    CachedVariables.token != null
-                        ? const UserDataWidget()
-                        : SizedBox.shrink(),
-                    SizedBox(
-                      height: 16.h,
-                    ),
-                    CachedVariables.token != null
-                        ? Row(
-                            children: [
-                              const ProfileCardWidget(
-                                title: AppStrings.saved,
-                                icon: AppIcons.savedOutlined,
-                                navigatedScreen: RouteConstants.saved,
-                              ),
-                              SizedBox(
-                                width: 8.w,
-                              ),
-                              const ProfileCardWidget(
-                                title: AppStrings.myBooking,
-                                icon: AppIcons.calenderSVG,
-                                navigatedScreen: RouteConstants.mySessions,
-                              ),
-                            ],
-                          )
-                        : SizedBox.shrink(),
-                    SizedBox(
-                      height: 16.h,
-                    ),
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          // general section
-                          // CustomTextWidget(
-                          //   text: AppStrings.general,
-                          //   fontSize: 14.sp,
-                          //   fontWeight: FontWeight.w500,
-                          //   color: AppColors.greyColor,
-                          // ),
-                          // SizedBox(
-                          //   height: 8.h,
-                          // ),
-                          CachedVariables.token != null
-                              ? Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surfaceContainer,
-                                    borderRadius: BorderRadius.circular(16.r),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      ProfileMenuItemWidget(
-                                        title: AppStrings.following,
-                                        icon: AppIcons.following,
-                                        onTap: () {
-                                          AppFunctions.namedNavigateTo(
-                                              context: context,
-                                              navigatedScreen:
-                                                  RouteConstants.following);
-                                        },
-                                      ),
-                                      ProfileMenuItemWidget(
-                                        title: AppStrings.inviteYourFriends,
-                                        icon: AppIcons.inviteFriend,
-                                        onTap: () {
-                                          AppFunctions.namedNavigateTo(
-                                              context: context,
-                                              navigatedScreen:
-                                                  RouteConstants.inviteFriend);
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : SizedBox.shrink(),
-
-                          SizedBox(
-                            height: 12.h,
-                          ),
-                          // preferences section
-                          // CustomTextWidget(
-                          //   text: AppStrings.preferences,
-                          //   fontSize: 14.sp,
-                          //   fontWeight: FontWeight.w500,
-                          //   color: AppColors.greyColor,
-                          // ),
-                          // SizedBox(
-                          //   height: 8.h,
-                          // ),
-
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainer,
-                              borderRadius: BorderRadius.circular(16.r),
-                            ),
-                            child: Column(
-                              children: [
-                                ProfileMenuItemWidget(
-                                  title: AppStrings.settings,
-                                  icon: AppIcons.settings,
-                                  onTap: () {
-                                    AppFunctions.namedNavigateTo(
-                                        context: context,
-                                        navigatedScreen:
-                                            RouteConstants.settings);
-                                  },
-                                ),
-                                ProfileMenuItemWidget(
-                                  title: AppStrings.support,
-                                  icon: AppIcons.support,
-                                  onTap: () {
-                                    AppFunctions.namedNavigateTo(
-                                        context: context,
-                                        navigatedScreen:
-                                            RouteConstants.support);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(
-                            height: 12.h,
-                          ),
-                          // support section
-                          CustomTextWidget(
-                            text: AppStrings.more,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.greyColor,
-                          ),
-                          SizedBox(
-                            height: 8.h,
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainer,
-                              borderRadius: BorderRadius.circular(16.r),
-                            ),
-                            child: Column(
-                              children: [
-                                ProfileMenuItemWidget(
-                                  title: AppStrings.terms,
-                                  icon: AppIcons.terms,
-                                  onTap: () {
-                                    AppFunctions.namedNavigateTo(
-                                        context: context,
-                                        navigatedScreen:
-                                            RouteConstants.termsAndConditions);
-                                  },
-                                ),
-                                // ProfileMenuItemWidget(
-                                //   title: AppStrings.rateBookit,
-                                //   icon: AppIcons.rateOutlined,
-                                //   onTap: () {},
-                                // ),
-                                // ProfileMenuItemWidget(
-                                //   title: AppStrings.reportABug,
-                                //   icon: AppIcons.bug,
-                                //   onTap: () {},
-                                // ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(
-                            height: 12.h,
-                          ),
-                          // more section
-                          CustomTextWidget(
-                            text: AppStrings.account,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.greyColor,
-                          ),
-                          SizedBox(
-                            height: 8.h,
-                          ),
-                          // sign out
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainer,
-                              borderRadius: BorderRadius.circular(16.r),
-                            ),
-                            child: Column(
-                              children: [
-                                const LogoutWidget(),
-                                const DeleteAccountWidget(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-        ),
+      appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(context.t('account.title'))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          signedIn ? const UserDataWidget() : const _GuestCard(),
+          const SizedBox(height: 16),
+          if (signedIn)
+            MenuGroup(children: [
+              item(AppStrings.saved, Symbols.bookmark, RouteConstants.saved),
+              item('account.following', Symbols.groups,
+                  RouteConstants.following),
+              item(AppStrings.activities, Symbols.sports_soccer,
+                  RouteConstants.updateSports),
+              item(AppStrings.inviteYourFriends, Symbols.person_add,
+                  RouteConstants.inviteFriend),
+            ]),
+          MenuGroup(children: [
+            const ProfileMenuItemWidget(
+                title: AppStrings.language,
+                icon: Symbols.language,
+                onTap: null,
+                trailing: LanguageWidget()),
+            item(AppStrings.support, Symbols.support_agent,
+                RouteConstants.support),
+            item(AppStrings.terms, Symbols.description,
+                RouteConstants.termsAndConditions),
+          ]),
+          if (signedIn)
+            const MenuGroup(children: [LogoutWidget(), DeleteAccountWidget()]),
+        ],
       ),
     );
   }
+}
+
+class _GuestCard extends StatelessWidget {
+  const _GuestCard();
+
+  @override
+  Widget build(BuildContext context) => Surface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.t('account.guestTitle'),
+                style: appFont(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: Palette.ink)),
+            const SizedBox(height: 4),
+            Text(context.t('account.guestText'),
+                style: appFont(fontSize: 14, color: Palette.inkSoft)),
+            const SizedBox(height: 16),
+            FilledButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, RouteConstants.enterPhone),
+                child: Text(context.t('status.signIn'))),
+            const SizedBox(height: 8),
+            OutlinedButton(
+                onPressed: () => Navigator.pushNamed(
+                    context, RouteConstants.createAnAccount),
+                child: Text(context.t('account.createAccount'))),
+          ],
+        ),
+      );
 }

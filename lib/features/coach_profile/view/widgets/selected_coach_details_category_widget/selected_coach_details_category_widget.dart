@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/features/coach_profile/model/enum_datails_catgory/enum_details_category.dart';
 import 'package:bookit/features/coach_profile/view_model/coach_profile_cubit.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ class SelectedCoachDetailsCategoryWidget extends StatelessWidget {
         return Container(
           width: 283.w,
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(25.r),
+              borderRadius: BorderRadius.circular(Corner.control),
               color: AppColors.surfaceContainer),
           child: Row(
             children: [

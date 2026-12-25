@@ -1,148 +1,71 @@
-import 'package:animated_conditional_builder/animated_conditional_builder.dart';
+import 'package:bookit/core/design/components.dart';
+import 'package:bookit/core/design/formats.dart';
+import 'package:bookit/features/notifications/model/enum_model/enum_details_models.dart';
+import 'package:bookit/features/notifications/view/widgets/notification_card_widget.dart';
+import 'package:bookit/features/notifications/view_model/notification_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
-import '../../../../../core/util/constants/app_functions/app_functions.dart';
-import '../../../../../core/util/widgets/loading_widget/loading_widget.dart';
-import '../../../model/enum_model/enum_details_models.dart';
-import '../../../view_model/notification_cubit.dart';
-import '../notification_card_widget.dart';
-
-class NotificationPageViewWidget extends StatefulWidget {
+/// The notifications of the chosen tab.
+class NotificationPageViewWidget extends StatelessWidget {
   const NotificationPageViewWidget({super.key});
 
   @override
-  State<NotificationPageViewWidget> createState() =>
-      _NotificationPageViewWidgetState();
-}
-
-class _NotificationPageViewWidgetState
-    extends State<NotificationPageViewWidget> {
-  final scrollController = ScrollController();
-
-  @override
-  void initState() {
-    var cubit = NotificationCubit.get(context);
-    scrollController.addListener(() {
-      AppFunctions.logPrint(message: "Listennnnn");
-      if (scrollController.position.maxScrollExtent ==
-          scrollController.offset) {
-        AppFunctions.logPrint(message: "true");
-
-        if ((cubit.newTotalPages) >= cubit.page) {
-          AppFunctions.logPrint(message: "true");
-          cubit.getNotifications();
-        }
-      }
-    });
-
-    super.initState();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<NotificationCubit, NotificationState>(
-      listener: (context, state) {
-        var cubit = NotificationCubit.get(context);
-
-        if (state is MakeNotificationReadSuccessState) {
-          cubit.getNotifications(myPage: 1);
-        }
-      },
-      builder: (context, state) {
-        var cubit = NotificationCubit.get(context);
-        return Expanded(
-          child: PageView(
-            controller: cubit.pageController,
-            onPageChanged: (index) {
-              if (index == 0) {
-                cubit.changeDetailsCategory(category: NotificationTabs.present);
-              } else if (index == 1) {
-                cubit.changeDetailsCategory(category: NotificationTabs.past);
-              }
-            },
-            children: [
-              AnimatedConditionalBuilder(
-                condition: cubit.notificationsModel != null,
-                builder: (context) => ListView.separated(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.r),
-                  controller: scrollController,
-                  itemBuilder: (context, index) {
-                    var list = cubit.notificationsModel?.data?.newNotifications;
-                    if (index < (list?.length ?? 0)) {
-                      return InkWell(
-                        onTap: () {
-                          cubit.makeNotificationRead(id: list?[index].id ?? '');
-                        },
-                        child: NotificationCardWidget(
-                          data: list?[index],
-                        ),
-                      );
-                    } else {
-                      return cubit.newTotalPages >= cubit.page
-                          ? LoadingWidget()
-                          : SizedBox.shrink();
-                    }
-                  },
-                  separatorBuilder: (context, index) => SizedBox(height: 16.h),
-                  itemCount: cubit
-                          .notificationsModel?.data?.newNotifications?.length ??
-                      0,
-                ),
-                fallback: (context) => ListView.separated(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.r),
-                  itemCount: 3,
-                  itemBuilder: (context, index) {
-                    return const NotificationCardWidget(
-                      data: null,
-                    );
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return SizedBox(height: 16.h);
-                  },
+  Widget build(BuildContext context) => Expanded(
+        child: BlocConsumer<NotificationCubit, NotificationState>(
+          listenWhen: (_, state) => state is MakeNotificationReadSuccessState,
+          listener: (context, _) =>
+              NotificationCubit.get(context).getNotifications(myPage: 1),
+          builder: (context, state) {
+            final cubit = NotificationCubit.get(context);
+            final data = cubit.notificationsModel?.data;
+            if (data == null) {
+              return state is GetNotificationErrorState
+                  ? StatusView.error(
+                      context, () => cubit.getNotifications(myPage: 1))
+                  : const LoadingList(itemHeight: 96);
+            }
+            final isNew =
+                cubit.currentNotificationTab == NotificationTabs.present;
+            final items =
+                (isNew ? data.newNotifications : data.pastNotifications) ??
+                    const [];
+            if (items.isEmpty) {
+              return StatusView(
+                  icon: Symbols.notifications,
+                  title: context.t(isNew
+                      ? 'notifications.noneNew'
+                      : 'notifications.nonePast'),
+                  message: context.t('notifications.noneText'));
+            }
+            final pages = isNew ? cubit.newTotalPages : cubit.pastTotalPages;
+            return RefreshIndicator(
+              onRefresh: () => cubit.getNotifications(myPage: 1),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (scroll) {
+                  if (state is! GetNotificationLoadingState &&
+                      state is! GetNotificationErrorState &&
+                      scroll.metrics.extentAfter < 300 &&
+                      pages >= cubit.page) {
+                    cubit.getNotifications();
+                  }
+                  return false;
+                },
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (_, index) => InkWell(
+                      onTap: isNew
+                          ? () => cubit.makeNotificationRead(
+                              id: items[index].id ?? '')
+                          : null,
+                      child: NotificationCardWidget(data: items[index])),
                 ),
               ),
-              AnimatedConditionalBuilder(
-                condition: cubit.notificationsModel != null,
-                builder: (context) => ListView.separated(
-                  controller: scrollController,
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.r),
-                  itemBuilder: (context, index) {
-                    var list =
-                        cubit.notificationsModel?.data?.pastNotifications;
-                    if (index < (list?.length ?? 0)) {
-                      return NotificationCardWidget(
-                        data: list?[index],
-                      );
-                    } else {
-                      return cubit.pastTotalPages >= cubit.page
-                          ? LoadingWidget()
-                          : SizedBox.shrink();
-                    }
-                  },
-                  separatorBuilder: (context, index) => SizedBox(height: 16.h),
-                  itemCount: cubit.notificationsModel?.data?.pastNotifications
-                          ?.length ??
-                      0,
-                ),
-                fallback: (context) => ListView.separated(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.r),
-                  itemCount: 3,
-                  itemBuilder: (context, index) {
-                    return const NotificationCardWidget(
-                      data: null,
-                    );
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return SizedBox(height: 16.h);
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+            );
+          },
+        ),
+      );
 }

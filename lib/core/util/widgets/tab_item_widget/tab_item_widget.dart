@@ -1,3 +1,4 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -18,12 +19,12 @@ class TabItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(25.r),
+      borderRadius: BorderRadius.circular(Corner.control),
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(25.r),
+            borderRadius: BorderRadius.circular(Corner.control),
             color: isEnable ? AppColors.black : null),
         child: Center(
           child: CustomTextWidget(

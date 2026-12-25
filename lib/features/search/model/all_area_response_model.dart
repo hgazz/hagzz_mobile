@@ -1,5 +1,3 @@
-
-
 class AllAreaResponseModel {
   int? status;
   String? message;

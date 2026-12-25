@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/helper/dio/dio_helper.dart';
 import 'package:bookit/core/helper/dio/end_points.dart';
@@ -5,7 +6,6 @@ import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/models/api_models/api_response_models/default_response_model/default_response_model.dart';
 import 'package:bookit/features/notifications/model/api_models/notifications_model/notifications_model.dart';
 import 'package:bookit/features/notifications/model/enum_model/enum_details_models.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'notification_state.dart';
@@ -18,18 +18,9 @@ class NotificationCubit extends Cubit<NotificationState> {
   NotificationTabs currentNotificationTab = NotificationTabs.present;
 
   void changeDetailsCategory({required NotificationTabs category}) {
-    if (category == NotificationTabs.present) {
-      pageController.animateToPage(0,
-          duration: Duration(microseconds: 1), curve: Curves.bounceInOut);
-    } else if (category == NotificationTabs.past) {
-      pageController.animateToPage(1,
-          duration: Duration(microseconds: 1), curve: Curves.bounceInOut);
-    }
     currentNotificationTab = category;
     emit(ChangeNotificationTabSuccessState(category: currentNotificationTab));
   }
-
-  var pageController = PageController();
 
   NotificationsModel? notificationsModel;
   int page = 1;

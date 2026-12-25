@@ -8,7 +8,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../../../core/helper/cach/cached_keys.dart';
 import '../../../../../core/util/constants/app_colors/app_colors.dart';
@@ -34,23 +34,11 @@ class _LanguageWidgetState extends State<LanguageWidget> {
         var cubit = ProfileCubit.get(context);
 
         if (state is SendLanguageSuccessState) {
-          if (!state.isEnglish) {
-            final localization = EasyLocalization.of(context);
-            if (localization != null) {
-              context.setLocale(const Locale("ar", ""));
-              await CacheHelper.setData(key: CachedKeys.lang, value: "ar");
-              CachedVariables.lang =
-                  await CacheHelper.getData(key: CachedKeys.lang);
-            }
-          } else {
-            final localization = EasyLocalization.of(context);
-            if (localization != null) {
-              context.setLocale(const Locale("en", ""));
-              await CacheHelper.setData(key: CachedKeys.lang, value: "en");
-              CachedVariables.lang =
-                  await CacheHelper.getData(key: CachedKeys.lang);
-            }
-          }
+          // Set before the screens rebuild, so they load in the new language.
+          final language = state.isEnglish ? 'en' : 'ar';
+          CachedVariables.lang = language;
+          context.setLocale(Locale(language, ''));
+          await CacheHelper.setData(key: CachedKeys.lang, value: language);
         }
         if (state is SendLanguageErrorState) {
           if (state.error.contains("[connection error]")) {
@@ -107,7 +95,7 @@ class _LanguageWidgetState extends State<LanguageWidget> {
               color: isSelected ? AppColors.lemonColor : null),
           child: Text(
             text,
-            style: GoogleFonts.inter(
+            style: appFont(
                 color: AppColors.black,
                 fontWeight: FontWeight.w500,
                 fontSize: 14.sp),

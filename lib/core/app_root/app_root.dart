@@ -1,3 +1,6 @@
+import 'package:bookit/core/design/app_theme.dart';
+import 'package:bookit/features/search/view_model/explore_cubit.dart';
+import 'package:toastification/toastification.dart';
 import 'dart:async';
 import 'package:bookit/core/helper/analytics/analytics_service.dart';
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
@@ -9,7 +12,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '../../features/auth/view_model/auth_cubit/auth_cubit.dart';
@@ -25,7 +27,6 @@ import '../helper/cach/cached_variables.dart';
 import '../helper/router/app_router.dart';
 import '../helper/router/rout_constants.dart';
 import '../util/constants/app_alert/app_alert.dart';
-import '../util/constants/app_colors/app_colors.dart';
 import '../util/constants/app_strings/app_strings.dart';
 import '../util/widgets/address_widget/view_model/address_cubit.dart';
 
@@ -58,6 +59,7 @@ class _AppRootState extends State<AppRoot> {
       AppFunctions.logPrint(message: "Statussss: $status");
       switch (status) {
         case InternetStatus.connected:
+          toastification.dismissAll();
           break;
         case InternetStatus.disconnected:
           final currentContext = navigatorKey.currentContext;
@@ -68,7 +70,8 @@ class _AppRootState extends State<AppRoot> {
               message: AppFunctions.translateText(
                   text: AppStrings.lostConnectionMessage,
                   context: currentContext),
-              context: currentContext);
+              context: currentContext,
+              hasDuration: false);
           break;
       }
     });
@@ -86,6 +89,7 @@ class _AppRootState extends State<AppRoot> {
           BlocProvider(create: (context) => HomeCubit()),
           BlocProvider(create: (context) => BottomNavBarCubit()),
           BlocProvider(create: (context) => SearchCubit()),
+          BlocProvider(create: (context) => ExploreCubit()),
           BlocProvider(create: (context) => SessionCubit()),
           BlocProvider(create: (context) => SavedCubit()),
           BlocProvider(create: (context) => FollowingCubit()),
@@ -121,56 +125,7 @@ class _AppRootState extends State<AppRoot> {
                 return const Locale('ar');
               }
             },
-            theme: ThemeData(
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              scaffoldBackgroundColor: Color(0xffF2F2F2),
-              tabBarTheme: TabBarThemeData(
-                  labelStyle: GoogleFonts.inter(
-                color: AppColors.black,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-              )),
-              appBarTheme:
-                  const AppBarTheme(backgroundColor: AppColors.transparent),
-              navigationBarTheme: NavigationBarThemeData(
-                  backgroundColor: AppColors.white, elevation: 0),
-              colorScheme: ColorScheme(
-                brightness: Brightness.light,
-                primary: AppColors.primary,
-                onPrimary: AppColors.onPrimary,
-                secondary: AppColors.secondary,
-                onSecondary: AppColors.onSecondary,
-                error: AppColors.error,
-                onError: AppColors.onError,
-                surface: AppColors.surfaceContainer,
-                background: AppColors.surface,
-                onBackground: AppColors.onSurface,
-                onSurface: AppColors.onSurface,
-              ),
-              bottomSheetTheme: const BottomSheetThemeData(
-                backgroundColor: AppColors.surface,
-              ),
-              dropdownMenuTheme: DropdownMenuThemeData(
-                  menuStyle: MenuStyle(
-                      backgroundColor: MaterialStatePropertyAll(
-                          AppColors.surfaceContainer))),
-              bottomNavigationBarTheme: BottomNavigationBarThemeData(
-                selectedItemColor: AppColors.black,
-                unselectedItemColor: AppColors.black,
-                showSelectedLabels: true,
-                showUnselectedLabels: true,
-                selectedLabelStyle: GoogleFonts.inter(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 10.sp,
-                    color: AppColors.black),
-                unselectedLabelStyle: GoogleFonts.inter(
-                    fontWeight: FontWeight.normal,
-                    fontSize: 10.sp,
-                    color: AppColors.black),
-              ),
-              useMaterial3: true,
-            ),
+            theme: buildAppTheme(),
           ),
         ));
   }

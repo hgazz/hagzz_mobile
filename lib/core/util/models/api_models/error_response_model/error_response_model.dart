@@ -10,7 +10,9 @@ class ErrorResponseModel extends Equatable {
   ErrorResponseModel.fromJson(Map<String, dynamic> json) {
     status = json['status'];
     message = json['message'];
-    errors = json['errors'];
+    // The server sends either a list of messages per field or a single text.
+    final details = json['errors'];
+    errors = details is Map<String, dynamic> ? details : null;
   }
 
   @override

@@ -1,5 +1,5 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
-import 'package:bookit/core/util/constants/app_icons/app_icons.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
 import 'package:bookit/features/profile/view/widgets/header_widget.dart';
 import 'package:flutter/material.dart';
@@ -30,14 +30,14 @@ class SupportScreen extends StatelessWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainer,
+                    color: AppColors.white,
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: Column(
                     children: [
                       ProfileMenuItemWidget(
                         title: AppStrings.help,
-                        icon: AppIcons.help,
+                        icon: Symbols.help,
                         onTap: () {
                           AppFunctions.namedNavigateTo(
                               context: context,
@@ -46,7 +46,7 @@ class SupportScreen extends StatelessWidget {
                       ),
                       ProfileMenuItemWidget(
                         title: AppStrings.faqs,
-                        icon: AppIcons.faqs,
+                        icon: Symbols.quiz,
                         onTap: () {
                           AppFunctions.namedNavigateTo(
                               context: context,

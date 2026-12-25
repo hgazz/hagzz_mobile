@@ -97,7 +97,7 @@ class UserFormWidget extends StatelessWidget {
               cubit.genderValidation != null
                   ? Text(
                       "*${cubit.genderValidation!}",
-                      style: GoogleFonts.inter(
+                      style: appFont(
                         color: Colors.red,
                         fontSize: 12.sp,
                       ),

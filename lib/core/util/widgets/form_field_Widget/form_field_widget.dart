@@ -1,7 +1,8 @@
 import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../constants/app_colors/app_colors.dart';
 
@@ -21,12 +22,16 @@ class FormFieldWidget extends StatefulWidget {
   final int maxLines;
   final int? maxLength;
 
+  /// Room for a prefix wider than an icon.
+  final double? prefixMaxWidth;
+
   FormFieldWidget(
       {super.key,
       required this.controller,
       required this.hintText,
       this.prefixIcon,
       this.maxLength,
+      this.prefixMaxWidth,
       this.prefix,
       required this.keyInputType,
       required this.validator,
@@ -44,11 +49,11 @@ class FormFieldWidget extends StatefulWidget {
 
 class _FormFieldWidgetState extends State<FormFieldWidget> {
   var borderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(32.r),
-      borderSide: const BorderSide(color: AppColors.lightGreyColor));
+      borderRadius: BorderRadius.circular(Corner.control),
+      borderSide: const BorderSide(color: Palette.line));
 
   var errorBorderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(32.r),
+      borderRadius: BorderRadius.circular(Corner.control),
       borderSide: const BorderSide(color: AppColors.redColor));
 
   final FocusNode _focusNode = FocusNode();
@@ -62,6 +67,12 @@ class _FormFieldWidgetState extends State<FormFieldWidget> {
       });
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
   }
 
   @override
@@ -81,16 +92,20 @@ class _FormFieldWidgetState extends State<FormFieldWidget> {
       },
       enableInteractiveSelection: widget.enableInteractive,
       decoration: InputDecoration(
+          filled: true,
+          fillColor: Palette.paper,
           hintText: AppFunctions.translateText(
               text: widget.hintText, context: context),
-          hintStyle: GoogleFonts.inter(
-            color: AppColors.lightGreyColor,
+          hintStyle: appFont(
+            color: Palette.inkSoft,
             fontSize: 14.sp,
             fontWeight: FontWeight.w400,
           ),
           contentPadding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 16.h),
-          prefixIconConstraints:
-              BoxConstraints(maxWidth: 60.w, minHeight: 50.h, minWidth: 50.w),
+          prefixIconConstraints: BoxConstraints(
+              maxWidth: widget.prefixMaxWidth ?? 60.w,
+              minHeight: 50.h,
+              minWidth: 50.w),
           prefixIcon: widget.prefixIcon != null
               ? Icon(
                   widget.prefixIcon,

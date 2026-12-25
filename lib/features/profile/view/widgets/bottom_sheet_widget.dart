@@ -23,8 +23,8 @@ class BottomSheetWidget extends StatelessWidget {
       decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(32.r),
-            topRight: Radius.circular(32.r),
+            topLeft: Radius.circular(24.r),
+            topRight: Radius.circular(24.r),
           )),
       // constraints: BoxConstraints(
       //   maxHeight: MediaQuery.of(context).size.height * 0.8,
@@ -36,20 +36,23 @@ class BottomSheetWidget extends StatelessWidget {
           // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 108,
+              width: 40,
               height: 5,
               margin: EdgeInsets.only(bottom: 16.h),
               decoration: ShapeDecoration(
-                color: AppColors.greyColor,
+                color: AppColors.outlineVariant,
                 shape: StadiumBorder(),
               ),
             ),
             if (title != null) ...[
-              CustomTextWidget(
-                text: title!,
-                fontSize: 22.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.black,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CustomTextWidget(
+                  text: title!,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.black,
+                ),
               ),
               SizedBox(
                 height: 16.h,

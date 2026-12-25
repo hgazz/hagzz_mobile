@@ -1,6 +1,5 @@
 import 'package:bookit/features/on_boarding/model/local_model/on_boarding_object.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../../core/util/constants/app_colors/app_colors.dart';
@@ -15,43 +14,25 @@ class PageViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SvgPicture.asset(
-          object.path,
-          height: 350.h,
+        Expanded(child: SvgPicture.asset(object.path)),
+        const SizedBox(height: 24),
+        CustomTextWidget(
+          text: object.title,
+          textAlign: TextAlign.center,
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
+          color: AppColors.black,
+          maxLine: 2,
         ),
-        SizedBox(
-          height: 30.h,
+        const SizedBox(height: 6),
+        CustomTextWidget(
+          text: object.description,
+          fontSize: 15,
+          textAlign: TextAlign.center,
+          fontWeight: FontWeight.normal,
+          color: AppColors.textGreyColor,
+          maxLine: 5,
         ),
-        Expanded(
-          child: Container(
-            width: 296.w,
-            child: Column(
-              children: [
-                CustomTextWidget(
-                  text: object.title,
-                  textAlign: TextAlign.center,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.black,
-                  maxLine: 2,
-                ),
-                SizedBox(
-                  height: 4.h,
-                ),
-                Expanded(
-                  child: CustomTextWidget(
-                    text: object.description,
-                    fontSize: 16,
-                    textAlign: TextAlign.center,
-                    fontWeight: FontWeight.normal,
-                    color: AppColors.textGreyColor,
-                    maxLine: 5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        )
       ],
     );
   }

@@ -21,7 +21,6 @@ import 'package:bookit/features/profile/view/faqs_screen.dart';
 import 'package:bookit/features/profile/view/my_sessions_screen.dart';
 import 'package:bookit/features/profile/view/settings_screen.dart';
 import 'package:bookit/features/profile/view/support_screen.dart';
-import 'package:bookit/features/profile/view_model/my_sessions_cubit/my_sessions_cubit.dart';
 import 'package:bookit/features/session/model/local_model/checkout_model.dart';
 import 'package:bookit/features/session/model/local_model/session_model.dart';
 import 'package:bookit/features/session/model/web_view_data_model/web_view_data_model.dart';
@@ -30,7 +29,6 @@ import 'package:bookit/features/session/view/session_screen.dart';
 import 'package:bookit/features/terms_and_conditions/view/terms_and_conditions_screen.dart';
 import 'package:bookit/features/update_sports/view/update_sports_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../features/auth/model/local_model/verifcation_code_local_model/verifcation_code_local_model.dart';
 import '../../../features/auth/view/verification_code_screen/verification_code_screen.dart';
@@ -109,9 +107,7 @@ class AppRouter {
                 ));
       case RouteConstants.mySessions:
         return MaterialPageRoute(
-            builder: (_) => BlocProvider.value(
-                value: MySessionsCubit()..getMySessions(),
-                child: const MySessionsScreen(isBack: true)));
+            builder: (_) => const MySessionsScreen(isBack: true));
       case RouteConstants.notification:
         return MaterialPageRoute(builder: (_) => const NotificationScreen());
       case RouteConstants.allTraining:

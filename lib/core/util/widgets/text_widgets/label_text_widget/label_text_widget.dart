@@ -1,7 +1,7 @@
 import 'package:bookit/core/util/constants/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../../constants/app_functions/app_functions.dart';
 
@@ -35,7 +35,7 @@ class LabelTextWidget extends StatelessWidget {
           ? text
           : AppFunctions.translateText(text: text, context: context),
       textAlign: alignment,
-      style: GoogleFonts.inter(
+      style: appFont(
           color: AppColors.greyColor,
           fontSize: 12.sp,
           fontWeight: isBold ? FontWeight.bold : FontWeight.normal,

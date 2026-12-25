@@ -24,7 +24,7 @@ class DeleteAccountAndSignOutValidationWidget extends StatelessWidget {
           text: type == DeleteAccountAndSignOutValidationType.deleteAccount
               ? AppStrings.deleteAccountWarningMessage
               : AppStrings.signOutWarningMessage,
-          fontSize: 14.sp,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
           color: AppColors.greyColor,
           maxLine: 3,
@@ -45,7 +45,7 @@ class DeleteAccountAndSignOutValidationWidget extends StatelessWidget {
                   child: CustomTextWidget(
                     text: AppStrings.cancel,
                     color: AppColors.black,
-                    fontSize: 16.sp,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -81,7 +81,7 @@ class DeleteAccountAndSignOutValidationWidget extends StatelessWidget {
                         ? AppStrings.yesDelete
                         : AppStrings.yesSignOut,
                     color: AppColors.white,
-                    fontSize: 16.sp,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

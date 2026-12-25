@@ -26,7 +26,7 @@ class FailedBottomSheetWidget extends StatelessWidget {
               ),
               CustomTextWidget(
                 text: AppStrings.somethingWrongHappened,
-                fontSize: 22.sp,
+                fontSize: 22,
                 fontWeight: FontWeight.w600,
                 color: AppColors.black,
                 textAlign: TextAlign.center,
@@ -37,7 +37,7 @@ class FailedBottomSheetWidget extends StatelessWidget {
               ),
               CustomTextWidget.server(
                 text: error,
-                fontSize: 14.sp,
+                fontSize: 14,
                 fontWeight: FontWeight.w400,
                 color: AppColors.greyColor,
                 maxLine: 3,
@@ -59,7 +59,7 @@ class FailedBottomSheetWidget extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 12.0.h),
                 child: CustomTextWidget(
                   text: AppStrings.backToTraining,
-                  fontSize: 16.sp,
+                  fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: AppColors.black,
                 ),

@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:bookit/features/profile/view/widgets/bottom_sheet_widget.dart';
 import 'package:bookit/features/profile/view/widgets/delete_account_validation_widget.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,6 @@ import '../../../../../core/helper/cach/cached_variables.dart';
 import '../../../../../core/helper/router/rout_constants.dart';
 import '../../../../../core/util/constants/app_alert/app_alert.dart';
 import '../../../../../core/util/constants/app_functions/app_functions.dart';
-import '../../../../../core/util/constants/app_icons/app_icons.dart';
 import '../../../../../core/util/constants/app_strings/app_strings.dart';
 import '../../../../auth/view_model/auth_cubit/auth_cubit.dart';
 import '../../../../auth/view_model/auth_cubit/auth_state.dart';
@@ -41,7 +41,8 @@ class LogoutWidget extends StatelessWidget {
         var cubit = AuthCubit.get(context);
         return ProfileMenuItemWidget(
           title: AppStrings.signOut,
-          icon: AppIcons.signOut,
+          icon: Symbols.logout,
+          danger: true,
           onTap: () {
             showModalBottomSheet(
                 context: context,

@@ -1,9 +1,10 @@
+import 'package:bookit/core/design/app_theme.dart';
 import 'package:bookit/core/util/widgets/address_widget/model/address_model.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bookit/core/design/app_type.dart';
 
 import '../../constants/app_colors/app_colors.dart';
 import '../../constants/app_functions/app_functions.dart';
@@ -29,10 +30,10 @@ class DropDownWidget extends StatefulWidget {
 
 class _DropDownWidgetState extends State<DropDownWidget> {
   var borderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(32.r),
-      borderSide: const BorderSide(color: AppColors.lightGreyColor));
+      borderRadius: BorderRadius.circular(Corner.control),
+      borderSide: const BorderSide(color: Palette.line));
   var errorBorderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(32.r),
+      borderRadius: BorderRadius.circular(Corner.control),
       borderSide: const BorderSide(color: AppColors.redColor));
 
   DropdownStyleData dropdownStyleData = DropdownStyleData(
@@ -45,7 +46,7 @@ class _DropDownWidgetState extends State<DropDownWidget> {
         border: Border.all(color: AppColors.greyBorderColor)),
   );
 
-  var textStyle = GoogleFonts.inter(
+  var textStyle = appFont(
       fontWeight: FontWeight.w500, fontSize: 14.sp, color: AppColors.black);
 
   var contentPadding = EdgeInsets.symmetric(horizontal: 10.r, vertical: 16.h);
