@@ -1,3 +1,5 @@
+import 'package:bookit/core/helper/cach/cach_helper.dart';
+import 'package:bookit/core/helper/cach/cached_keys.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/helper/dio/end_points.dart';
 import 'package:dio/dio.dart';
@@ -6,6 +8,32 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class DioHelper {
   static late Dio dio;
+
+  /// Called once when the server no longer accepts the saved sign-in.
+  static void Function()? onSessionExpired;
+
+  static Future<void> forgetSession() async {
+    CachedVariables.token = null;
+    CachedVariables.userId = null;
+    await CacheHelper.deleteData(key: CachedKeys.token);
+    await CacheHelper.deleteData(key: CachedKeys.userId);
+  }
+
+  static Future<void> _checkSession(
+      Response response, ResponseInterceptorHandler handler) async {
+    final token = CachedVariables.token;
+    final sent = response.requestOptions.headers['Authorization'];
+    // Only the sign-in in use counts, so parallel requests report it once.
+    if (response.statusCode == 401 &&
+        token != null &&
+        '$sent'.endsWith(token)) {
+      await forgetSession();
+      if (response.requestOptions.path != EndPoints.logout) {
+        onSessionExpired?.call();
+      }
+    }
+    handler.next(response);
+  }
 
   static init() {
     dio = Dio(BaseOptions(
@@ -17,6 +45,7 @@ class DioHelper {
       followRedirects: false,
       validateStatus: (status) => true,
     ));
+    dio.interceptors.add(InterceptorsWrapper(onResponse: _checkSession));
     if (kDebugMode) {
       dio.interceptors.add(PrettyDioLogger(
           requestHeader: true,

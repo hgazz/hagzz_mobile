@@ -409,5 +409,7 @@
   "social.google": "Continue with Google",
   "social.confirmPhone": "Confirm your phone number once to link it to your {provider} account. Next time you sign in with one tap.",
   "social.cancel": "Do not link",
-  "social.failed": "We could not sign you in. Try again or use your phone number."
+  "social.failed": "We could not sign you in. Try again or use your phone number.",
+  "session.signedOut": "You are signed out",
+  "session.expired": "Your session has ended. Sign in again."
 }

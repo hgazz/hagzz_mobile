@@ -36,20 +36,16 @@ class AuthCubit extends Cubit<AuthState> {
 
   var registerFormKey = GlobalKey<FormState>();
 
+  /// Signing out always works on this phone. The server is only told about it,
+  /// because it may have ended the session already or be out of reach.
   Future<void> logout() async {
     emit(LogoutLoadingState());
-    await DioHelper.postData(
-            url: EndPoints.logout, token: CachedVariables.token)
-        .then((value) {
-      DefaultResponseModel model = DefaultResponseModel.fromJson(value.data);
-      if (value.statusCode == 200) {
-        emit(LogoutSuccessState(message: model.message ?? ''));
-      } else {
-        emit(LogoutErrorState(error: model.message ?? ''));
-      }
-    }).catchError((error) {
-      emit(LogoutErrorState(error: error.toString()));
-    });
+    try {
+      await DioHelper.postData(
+          url: EndPoints.logout, token: CachedVariables.token);
+    } catch (_) {}
+    await DioHelper.forgetSession();
+    emit(LogoutSuccessState());
   }
 
   DateTime endTime = DateTime.now().add(

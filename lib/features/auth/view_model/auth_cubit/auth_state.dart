@@ -67,17 +67,7 @@ class RegisterErrorState extends AuthState {
 
 class LogoutLoadingState extends AuthState {}
 
-class LogoutSuccessState extends AuthState {
-  final String message;
-
-  LogoutSuccessState({required this.message});
-}
-
-class LogoutErrorState extends AuthState {
-  final String error;
-
-  LogoutErrorState({required this.error});
-}
+class LogoutSuccessState extends AuthState {}
 
 class ChangeSendCodeDurationSuccessState extends AuthState {}
 

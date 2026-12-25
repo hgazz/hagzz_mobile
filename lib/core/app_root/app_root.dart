@@ -23,7 +23,9 @@ import '../../features/saved/view_model/saved_cubit.dart';
 import '../../features/search/view_model/search_cubit.dart';
 import '../../features/session/view_model/session_cubit.dart';
 import '../../main.dart';
+import '../design/formats.dart';
 import '../helper/cach/cached_variables.dart';
+import '../helper/dio/dio_helper.dart';
 import '../helper/router/app_router.dart';
 import '../helper/router/rout_constants.dart';
 import '../util/constants/app_alert/app_alert.dart';
@@ -43,6 +45,7 @@ class _AppRootState extends State<AppRoot> {
   @override
   void dispose() {
     _connectionSubscription?.cancel();
+    DioHelper.onSessionExpired = null;
     AnalyticsService.readiness.removeListener(_onAnalyticsReady);
     super.dispose();
   }
@@ -51,8 +54,19 @@ class _AppRootState extends State<AppRoot> {
     if (mounted) setState(() {});
   }
 
+  /// Starts again as a visitor, instead of half signed in with an old session.
+  void _onSessionExpired() {
+    final current = navigatorKey.currentContext;
+    if (!mounted || current == null || !current.mounted) return;
+    BottomNavBarCubit.get(current).changeIndex(0);
+    navigatorKey.currentState
+        ?.pushNamedAndRemoveUntil(RouteConstants.bottomNavBar, (_) => false);
+    AppAlert.error(message: current.t('session.expired'), context: current);
+  }
+
   @override
   void initState() {
+    DioHelper.onSessionExpired = _onSessionExpired;
     AnalyticsService.readiness.addListener(_onAnalyticsReady);
     _connectionSubscription =
         InternetConnection().onStatusChange.listen((InternetStatus status) {
