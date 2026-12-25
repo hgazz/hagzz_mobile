@@ -1,25 +1,51 @@
 name: iOS release
 
 # Push to the working branch: compile only, no signing and no secrets.
-# Run manually (Actions > iOS release > Run workflow): sign and upload to TestFlight.
+# Run manually (Actions > iOS release > Run workflow): sign and upload to TestFlight,
+# or fill in / send the App Store version of a build that is already there.
 on:
   push:
     branches: [claude/charming-hawking-kar5xg]
     paths: ['ios/**', 'lib/**', 'pubspec.yaml', '.github/workflows/ios-release.yml']
   workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [testflight, prepare, submit]
+        default: testflight
+      build:
+        description: Build number, for prepare and submit
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-release-${{ github.ref }}
+  group: ios-release-${{ github.ref }}-${{ inputs.task || 'build' }}
 
 env:
   FLUTTER_VERSION: 3.35.7
   TEAM_ID: A64N6LXXSQ
 
 jobs:
+  app-store:
+    if: inputs.task == 'prepare' || inputs.task == 'submit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --quiet pyjwt cryptography
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TASK: ${{ inputs.task }}
+          BUILD: ${{ inputs.build }}
+        run: python3 -u scripts/app_store.py "$TASK" "$BUILD"
+
   ios:
+    if: github.event_name == 'push' || inputs.task == 'testflight'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
