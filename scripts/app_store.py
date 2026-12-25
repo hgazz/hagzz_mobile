@@ -23,7 +23,7 @@ NEWS = {
     'ar-SA': "تصميم جديد بالكامل.\n• احجز ملعبًا بالساعة أو انضم إلى تدريب مع مدرب.\n• سجّل الدخول بحساب Apple أو برمز على واتساب.\n• ادفع بأمان بعملة بلدك في مصر وقطر.\n• بدّل بين العربية والإنجليزية قبل تسجيل الدخول.\n• إصلاح مشكلات الاتصال وتسجيل الدخول.",
 }
 # Partners' banners are advertising; trainings include fitness and nutrition. There is no chat, public user content or social feed.
-AGE = {'advertising': True, 'healthOrWellnessTopics': True, 'gunsOrOtherWeapons': 'NONE', 'datingAndRelationships': 'NONE',
+AGE = {'advertising': True, 'healthOrWellnessTopics': True, 'gunsOrOtherWeapons': 'NONE', 'datingAndRelationships': False,
        'lootBox': False, 'messagingAndChat': False, 'parentalControls': False, 'ageAssurance': False, 'sharedLocation': False,
        'socialMedia': False, 'userGeneratedContent': False}
 
@@ -127,14 +127,9 @@ def prepare(app, number):
         for text in get(f"appInfos/{info['id']}/appInfoLocalizations"):
             patch('appInfoLocalizations', text['id'], {'privacyPolicyUrl': SITE + 'privacy.html'})
         age = get(f"appInfos/{info['id']}/ageRatingDeclaration")
-        print('  age answers before:', age['attributes'])
-        for name, value in AGE.items():
-            if age['attributes'].get(name, 0) is not None: continue
-            for answer in ([value, False] if value == 'NONE' else [value]):
-                try:
-                    patch('ageRatingDeclarations', age['id'], {name: answer}); break
-                except urllib.error.HTTPError: pass
-        print('  age answers after:', get(f"appInfos/{info['id']}/ageRatingDeclaration")['attributes'])
+        if any(age['attributes'].get(name) != value for name, value in AGE.items()):
+            patch('ageRatingDeclarations', age['id'], AGE)  # Apple wants all the answers together
+        print('  age questions answered')
     show(app)
 
 
