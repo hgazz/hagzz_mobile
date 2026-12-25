@@ -1,0 +1,46 @@
+name: TestFlight status
+
+# Read-only: shows why a build has or has not reached the testers.
+# The output is public, so it never prints tester names or emails.
+on:
+  push:
+    branches: [claude/charming-hawking-kar5xg]
+    paths: ['.github/workflows/testflight-status.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install --quiet pyjwt cryptography
+      - name: Ask App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, jwt
+          key = os.environ
+          token = jwt.encode({'iss': key['ASC_ISSUER_ID'], 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'},
+                             key['ASC_KEY_P8'], algorithm='ES256', headers={'kid': key['ASC_KEY_ID']})
+          def get(path):
+              request = urllib.request.Request('https://api.appstoreconnect.apple.com/v1/' + path, headers={'Authorization': 'Bearer ' + token})
+              return json.load(urllib.request.urlopen(request, timeout=30))
+          app = get('apps?filter[bundleId]=com.unlimited.hagzz')['data'][0]['id']
+          groups = {}
+          for group in get(f'apps/{app}/betaGroups?limit=20')['data']:
+              a = group['attributes']
+              testers = len(get(f"betaGroups/{group['id']}/betaTesters?limit=50")['data'])
+              builds = [b['attributes']['version'] for b in get(f"betaGroups/{group['id']}/builds?limit=10")['data']]
+              print('GROUP internal =', a['isInternalGroup'], '| gets every build =', a.get('hasAccessToAllBuilds'), '| testers =', testers, '| builds =', builds)
+          for build in get(f'builds?filter[app]={app}&sort=-uploadedDate&limit=6')['data']:
+              a = build['attributes']
+              state = get(f"builds/{build['id']}/buildBetaDetail")['data']['attributes']
+              print('BUILD', a['version'], '| processing =', a['processingState'], '| uses non-exempt encryption =', a['usesNonExemptEncryption'],
+                    '| internal =', state['internalBuildState'], '| external =', state['externalBuildState'], '| uploaded =', a['uploadedDate'])
+          PY
