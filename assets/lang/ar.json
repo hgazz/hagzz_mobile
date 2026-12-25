@@ -403,5 +403,11 @@
   "notifications.nonePast": "لا توجد إشعارات سابقة",
   "notifications.noneText": "ستصلك هنا أخبار حجوزاتك وتدريباتك.",
   "account.noFaqs": "لا توجد أسئلة شائعة بعد",
-  "account.noFaqsText": "إن كان لديك سؤال، تواصل معنا من صفحة المساعدة والدعم."
+  "account.noFaqsText": "إن كان لديك سؤال، تواصل معنا من صفحة المساعدة والدعم.",
+  "social.or": "أو",
+  "social.apple": "المتابعة باستخدام Apple",
+  "social.google": "المتابعة باستخدام Google",
+  "social.confirmPhone": "أكد رقم هاتفك مرة واحدة لربطه بحساب {provider}. بعدها تدخل بضغطة واحدة.",
+  "social.cancel": "إلغاء الربط",
+  "social.failed": "تعذر تسجيل الدخول. حاول مرة أخرى أو استخدم رقم هاتفك."
 }

@@ -1,5 +1,6 @@
 import 'package:bookit/core/helper/analytics/analytics_service.dart';
 import 'package:bookit/core/util/widgets/address_widget/view_model/address_cubit.dart';
+import 'package:bookit/features/auth/social/social_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -114,6 +115,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     required RegisterModel? data,
     required context,
   }) {
+    nameController.text = SocialAuth.activeLink?.name ?? '';
     if (data != null) {
       nameController.text = data.name;
       dateController.text = data.birthDate;

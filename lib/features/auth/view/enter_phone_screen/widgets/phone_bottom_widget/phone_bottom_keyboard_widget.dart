@@ -2,6 +2,8 @@ import 'package:bookit/core/util/constants/app_alert/app_alert.dart';
 import 'package:bookit/core/util/widgets/phone_field_widget/phone_field_widget.dart';
 import 'package:bookit/core/util/widgets/text_widgets/custom_text_widget.dart';
 import 'package:bookit/features/auth/model/local_model/verifcation_code_local_model/verifcation_code_local_model.dart';
+import 'package:bookit/features/auth/social/social_auth.dart';
+import 'package:bookit/features/auth/social/social_sign_in.dart';
 import 'package:bookit/features/auth/view_model/enter_phone_cubit/enter_phone_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -55,6 +57,7 @@ class PhoneBottomKeyboardWidget extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              const PendingLinkNote(),
               PhoneFieldWidget(
                 controller: cubit.phoneNumberController,
                 getCountryCode: (value) {
@@ -101,6 +104,12 @@ class PhoneBottomKeyboardWidget extends StatelessWidget {
                     cubit.login();
                   }
                 },
+              ),
+              ValueListenableBuilder(
+                valueListenable: SocialAuth.pending,
+                builder: (context, _, __) => SocialAuth.activeLink == null
+                    ? const SocialSignInButtons()
+                    : const SizedBox.shrink(),
               ),
               SizedBox(height: 8.h),
               DontHaveAnAccountWidget(),

@@ -92,11 +92,12 @@ jobs:
             -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
-          # Refuse to ship a build that lost push notifications or Apple Pay.
+          # Refuse to ship a build that lost push notifications, Apple Pay or Sign in with Apple.
           unzip -q build/ios/export/*.ipa -d "$RUNNER_TEMP/ipa"
           codesign -d --entitlements - --xml "$RUNNER_TEMP"/ipa/Payload/Runner.app > "$RUNNER_TEMP/ent.plist"
           grep -q aps-environment "$RUNNER_TEMP/ent.plist"
           grep -q merchant.com.hagzz.app "$RUNNER_TEMP/ent.plist"
+          grep -q com.apple.developer.applesignin "$RUNNER_TEMP/ent.plist"
 
       - name: Upload to TestFlight
         if: github.event_name == 'workflow_dispatch'

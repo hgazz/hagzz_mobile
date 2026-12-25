@@ -3,21 +3,17 @@ import 'package:bookit/core/util/constants/app_functions/app_functions.dart';
 import 'package:bookit/core/util/constants/app_strings/app_strings.dart';
 import 'package:bookit/core/util/constants/app_validators/app_validators.dart';
 import 'package:bookit/core/util/widgets/bottom_widget/bottom_widget.dart';
+import 'package:bookit/features/auth/social/account_language.dart';
 import 'package:bookit/features/auth/view/verification_code_screen/widgets/resend_code_widget/resend_code_widget.dart';
 import 'package:bookit/features/auth/view/widgets/header_common_widget/header_common_widget.dart';
 import 'package:bookit/features/auth/view_model/otp_cubit/otp_cubit.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/helper/cach/cach_helper.dart';
-import '../../../../core/helper/cach/cached_keys.dart';
-import '../../../../core/helper/cach/cached_variables.dart';
 import '../../../../core/helper/router/rout_constants.dart';
 import '../../../../core/util/widgets/pin_otp_widget/pin_otp_widget.dart';
 import '../../../profile/view/widgets/header_widget.dart';
-import '../../../profile/view_model/profile_cubit/profile_cubit.dart';
 import '../../model/local_model/verifcation_code_local_model/verifcation_code_local_model.dart';
 
 class VerificationCodeScreen extends StatefulWidget {
@@ -50,27 +46,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
             var cubit = OtpCubit.get(context);
             if (state is VerifyOtpSuccessState) {
               if (widget.model.isLogin) {
-                if (state.lang == "en") {
-                  ProfileCubit.get(context).changeLanguage(isEnglish: true);
-                  final localization = EasyLocalization.of(context);
-                  if (localization != null) {
-                    context.setLocale(const Locale("en", ""));
-                    await CacheHelper.setData(
-                        key: CachedKeys.lang, value: "en");
-                    CachedVariables.lang =
-                        await CacheHelper.getData(key: "lang");
-                  }
-                } else {
-                  ProfileCubit.get(context).changeLanguage(isEnglish: false);
-                  final localization = EasyLocalization.of(context);
-                  if (localization != null) {
-                    context.setLocale(const Locale("ar", ""));
-                    await CacheHelper.setData(
-                        key: CachedKeys.lang, value: "ar");
-                    CachedVariables.lang =
-                        await CacheHelper.getData(key: "lang");
-                  }
-                }
+                applyAccountLanguage(context, state.lang);
               }
 
               AppFunctions.showSuccessDialogBox(context: context);

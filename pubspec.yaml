@@ -100,6 +100,9 @@ dependencies:
   #  android_alarm_manager_plus: ^4.0.4
   get: ^4.6.6
   skipcash: ^0.0.1
+  google_sign_in: ^7.2.0
+  sign_in_with_apple: ^7.0.1
+  crypto: ^3.0.8
 
 
 

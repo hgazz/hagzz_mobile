@@ -42,6 +42,7 @@ abstract class EndPoints {
   static const String addJoin = "addJoin";
   static const String cancelJoin = "cancelBooking";
   static const String mySessions = "join";
+  static const String socialLogin = "social-login";
   static const String allTraining = "trainings/list";
   static const String allAcademies = "academies";
   static const String getCoachesForU = "coach/user/sports";

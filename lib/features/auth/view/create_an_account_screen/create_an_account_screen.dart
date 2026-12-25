@@ -1,4 +1,5 @@
 import 'package:bookit/features/auth/model/local_model/register_model.dart';
+import 'package:bookit/features/auth/social/social_sign_in.dart';
 import 'package:bookit/features/auth/view/create_an_account_screen/widgets/already_have_an_account_widget/already_have_an_account_widget.dart';
 import 'package:bookit/features/auth/view/create_an_account_screen/widgets/register_bottom_widget/register_bottoms_widget.dart';
 import 'package:bookit/features/auth/view/create_an_account_screen/widgets/user_form_data_widget/user_form_data_widget.dart';
@@ -73,6 +74,7 @@ class _CreateAnAccountScreenState extends State<CreateAnAccountScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            const PendingLinkNote(),
                             UserFormDataWidget(),
                             SizedBox(
                               height: 16.h,

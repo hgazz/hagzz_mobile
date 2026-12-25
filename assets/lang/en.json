@@ -403,5 +403,11 @@
   "notifications.nonePast": "No earlier notifications",
   "notifications.noneText": "News about your bookings and trainings appears here.",
   "account.noFaqs": "No common questions yet",
-  "account.noFaqsText": "If you have a question, contact us from Help and support."
+  "account.noFaqsText": "If you have a question, contact us from Help and support.",
+  "social.or": "or",
+  "social.apple": "Continue with Apple",
+  "social.google": "Continue with Google",
+  "social.confirmPhone": "Confirm your phone number once to link it to your {provider} account. Next time you sign in with one tap.",
+  "social.cancel": "Do not link",
+  "social.failed": "We could not sign you in. Try again or use your phone number."
 }

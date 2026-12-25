@@ -26,10 +26,10 @@ class EnterPhoneScreen extends StatelessWidget {
           // mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: 110.h,
+              height: 56.h,
             ),
             Center(
-              child: SvgPicture.asset(AppImages.auth),
+              child: SvgPicture.asset(AppImages.auth, height: 190.h),
             ),
             SizedBox(
               height: 27.h,
@@ -44,7 +44,7 @@ class EnterPhoneScreen extends StatelessWidget {
             ),
             const PhoneBottomKeyboardWidget(),
             SizedBox(
-              height: 63.h,
+              height: 24.h,
             )
           ],
         ),

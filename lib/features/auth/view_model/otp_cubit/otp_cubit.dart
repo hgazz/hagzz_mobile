@@ -2,6 +2,7 @@ import 'package:bookit/core/helper/cach/cach_helper.dart';
 import 'package:bookit/core/helper/cach/cached_keys.dart';
 import 'package:bookit/core/helper/cach/cached_variables.dart';
 import 'package:bookit/core/helper/analytics/analytics_service.dart';
+import 'package:bookit/features/auth/social/social_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -29,12 +30,14 @@ class OtpCubit extends Cubit<OtpState> {
         "otp": _normalizeDigits(otpController.text),
         "phone_number": phone,
         "country_code": countryCode,
+        if (SocialAuth.activeLink case final link?) "link_token": link.token,
       },
     ).then((value) {
       DefaultResponseModel model = DefaultResponseModel.fromJson(
         value.data,
       );
       if (value.statusCode == 200) {
+        SocialAuth.pending.value = null;
         AnalyticsService.logLogin();
         emit(
           VerifyOtpSuccessState(
