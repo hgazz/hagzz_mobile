@@ -37,6 +37,10 @@ class _GeideaPaymentScreenState extends State<GeideaPaymentScreen> {
           _finish(attempts: 6);
           return NavigationDecision.prevent;
         },
+        // Android does not ask about pages reached by a submitted form.
+        onPageStarted: (url) {
+          if (GeideaPaymentScreen.isReturn(url)) _finish(attempts: 6);
+        },
       ))
       ..loadRequest(Uri.parse(widget.payment.url));
   }
