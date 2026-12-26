@@ -49,6 +49,10 @@ class _Navigation extends PlatformNavigationDelegate {
   Future<void> setOnNavigationRequest(
           NavigationRequestCallback onRequest) async =>
       ask = onRequest;
+  late PageEventCallback started;
+  @override
+  Future<void> setOnPageStarted(PageEventCallback onPageStarted) async =>
+      started = onPageStarted;
 }
 
 class _View extends PlatformWebViewWidget {
@@ -117,6 +121,18 @@ void main() {
 
   NavigationRequest to(String url) =>
       NavigationRequest(url: url, isMainFrame: true);
+
+  testWidgets('a return page Android never asked about is still noticed',
+      (tester) async {
+    await open(tester);
+    web.navigation!.started('https://bank.example/otp');
+    expect(cubit.asked, 0);
+    web.navigation!.started('https://api/api/geidea/return?x=1');
+    web.navigation!.started('https://api/api/geidea/return?x=1');
+    await tester.pumpAndSettle();
+    expect(cubit.asked, 1);
+    expect(result, GeideaResult.paid);
+  });
 
   testWidgets('the bank pages open, the return page asks the server once',
       (tester) async {
