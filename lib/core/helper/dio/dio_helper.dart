@@ -19,21 +19,88 @@ class DioHelper {
     await CacheHelper.deleteData(key: CachedKeys.userId);
   }
 
+  static Future<bool?>? _renewal;
+  static String? _replacedToken;
+
+  /// Exchanges the saved token for a new one. True: done. False: the server
+  /// refused it. Null: the server could not answer, so nothing is known.
+  static Future<bool?> _renew(String token) async {
+    try {
+      final response = await dio.post(EndPoints.refreshToken,
+          options: Options(headers: {'Authorization': 'Bearer $token'}));
+      final status = response.statusCode ?? 500;
+      if (status >= 500 || status == 429) return null;
+      final body = response.data;
+      final renewed =
+          body is Map && body['data'] is Map ? body['data']['token'] : null;
+      if (status != 200 || renewed is! String) return false;
+      // The player may have signed out meanwhile.
+      if (CachedVariables.token != token) return null;
+      _replacedToken = token;
+      CachedVariables.token = renewed;
+      await CacheHelper.setData(key: CachedKeys.token, value: renewed);
+      return true;
+    } on DioException {
+      return null;
+    }
+  }
+
   static Future<void> _checkSession(
       Response response, ResponseInterceptorHandler handler) async {
+    final request = response.requestOptions;
     final token = CachedVariables.token;
-    final sent = response.requestOptions.headers['Authorization'];
-    // Only the sign-in in use counts, so parallel requests report it once.
-    if (response.statusCode == 401 &&
-        token != null &&
-        '$sent'.endsWith(token)) {
-      await forgetSession();
-      if (response.requestOptions.path != EndPoints.logout) {
-        onSessionExpired?.call();
+    final sent = '${request.headers['Authorization']}';
+    if (response.statusCode != 401 ||
+        token == null ||
+        request.path == EndPoints.refreshToken) {
+      return handler.next(response);
+    }
+    final current = sent.endsWith(token);
+    if (request.path == EndPoints.logout) {
+      if (current) await forgetSession();
+      return handler.next(response);
+    }
+    final retried = request.extra['retried'] == true;
+    bool? renewed;
+    if (current && !retried) {
+      // Parallel requests share one renewal.
+      renewed = await (_renewal ??=
+          _renew(token).whenComplete(() => _renewal = null));
+    } else if (!retried && _replacedToken != null) {
+      // Sent just before the token was renewed.
+      if (sent.endsWith(_replacedToken!)) renewed = true;
+    }
+    final fresh = CachedVariables.token;
+    if (renewed == true && fresh != null) {
+      try {
+        final data = request.data;
+        return handler.resolve(await dio.fetch(request.copyWith(
+          data: data is FormData ? data.clone() : data,
+          headers: {...request.headers, 'Authorization': 'Bearer $fresh'},
+          extra: {...request.extra, 'retried': true},
+        )));
+      } on DioException catch (error) {
+        return handler.reject(error);
       }
+    }
+    // Only the sign-in in use counts, so parallel requests report it once.
+    if ((renewed == false || retried) &&
+        CachedVariables.token == token &&
+        current) {
+      await forgetSession();
+      onSessionExpired?.call();
     }
     handler.next(response);
   }
+
+  /// These carry sign-in codes and tokens, so they are never logged.
+  static const _private = {
+    EndPoints.login,
+    EndPoints.register,
+    EndPoints.verifyCode,
+    EndPoints.socialLogin,
+    EndPoints.refreshToken,
+  };
 
   static init() {
     dio = Dio(BaseOptions(
@@ -48,7 +115,9 @@ class DioHelper {
     dio.interceptors.add(InterceptorsWrapper(onResponse: _checkSession));
     if (kDebugMode) {
       dio.interceptors.add(PrettyDioLogger(
-          requestHeader: true,
+          // Headers hold the player's token.
+          requestHeader: false,
+          filter: (options, _) => !_private.contains(options.path),
           requestBody: true,
           responseBody: true,
           responseHeader: false,

@@ -97,7 +97,6 @@ class _SessionCheckOutScreenState extends State<SessionCheckOutScreen> {
 
             if (state is GetPaymentDataSuccessState) {
               if (cubit.paymentData != null) {
-                AppFunctions.logPrint(message: "Data${cubit.paymentData}");
                 AppFunctions.namedNavigateTo(
                     context: context,
                     navigatedScreen: RouteConstants.payment,

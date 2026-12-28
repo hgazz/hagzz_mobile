@@ -4,6 +4,7 @@ abstract class EndPoints {
       defaultValue: "https://api.hagzz.el7lm.com/api/");
   static const String login = "login";
   static const String logout = "logout";
+  static const String refreshToken = "refresh-token";
   static const String register = "register";
   static const String verifyCode = "verify-otp";
   static const String sports = "sports";

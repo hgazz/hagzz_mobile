@@ -59,7 +59,6 @@ class _ChoosePaymentBottomSheetWidgetState
   void _setupApplePayResponseListener(context) {
     _applePayResponseSubscription =
         _newPayment.applePayResponseStream.listen((response) {
-      AppFunctions.logPrint(message: "Responseeeee: ${response.toString()}");
       PaymentResponse paymentResponse = PaymentResponse.fromJson(response);
       AppFunctions.logPrint(
           message: "Paument Dataaaaa: ${paymentResponse.errorMessage}");
